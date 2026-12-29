@@ -1,0 +1,5 @@
+/* The fonts come with Scrapbook, so it looks the same offline. Their licenses are in the fonts folder. */
+@font-face { font-family: "Special Elite"; src: url(SpecialElite-Regular.ttf); }
+@font-face { font-family: "Reenie Beanie"; src: url(ReenieBeanie.ttf); }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(AtkinsonHyperlegible-Regular.ttf); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(AtkinsonHyperlegible-Bold.ttf); }

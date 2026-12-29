@@ -58,4 +58,4 @@ python tools/build_site.py           # the website and demo, into _site
 
 `python -m scrapbook --help` lists the terminal commands. [PLAN.md](PLAN.md) has the plan and the safety rules, and [mockup](mockup) has the design.
 
-Page sounds by Voltiment555 (CC0). MIT license.
+Page sounds by Voltiment555 (CC0). Fonts: Special Elite (Apache 2.0), Reenie Beanie and Atkinson Hyperlegible (Open Font License), with their licenses in [scrapbook/web/fonts](scrapbook/web/fonts). Scrapbook itself has the MIT license.

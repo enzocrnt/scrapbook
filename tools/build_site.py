@@ -3,6 +3,7 @@
     python tools/build_site.py
 """
 
+import re
 import shutil
 from pathlib import Path
 
@@ -30,6 +31,11 @@ def main():
         shutil.copy2(ROOT / source, OUT / name)
     page = (ROOT / "mockup" / "scrapbook.html").read_text(encoding="utf-8")
     page = swap(page, "<title>Scrapbook (mockup)</title>", '<title>Scrapbook demo</title>\n<link rel="icon" href="../icon.svg">')
+    shutil.copytree(ROOT / "scrapbook" / "web" / "fonts", OUT / "fonts")
+    page, links = re.subn(r"<link[^>]*https://fonts\.[^>]*>\n?", "", page)  # the site's own copies are used instead
+    if not links or "https://fonts." in page:
+        raise SystemExit("The mockup's font links changed.")
+    page = swap(page, "</title>", '</title>\n<link rel="stylesheet" href="../fonts/fonts.css">')
     page = swap(page, "Mockup options</button>", "Demo options</button>")
     page = swap(page, '<b class="mt">mockup options</b>', '<b class="mt">demo options</b>')
     page = swap(page, "This mockup keeps showing sample photos.", "This demo keeps showing sample photos.")

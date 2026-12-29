@@ -1,6 +1,6 @@
 # Scrapbook: plan for v1.0.0
 
-**Status, December 29, 2026: all six steps are built and pushed. Enzo is trying the app. Still to decide: bundling the three fonts, and publishing the demo website and version 1.0.0.** This replaces the Project Time Capsule rebuild plan.
+**Status, December 29, 2026: all six steps are built and pushed. Enzo is trying the app. The three fonts are bundled. Still to decide: publishing the demo website and version 1.0.0.** This replaces the Project Time Capsule rebuild plan.
 
 **Repo:** https://github.com/enzocrnt/scrapbook Enzo allowed commits and pushes to `main` during this build. Ask before publishing the website, a release or a download.
 
