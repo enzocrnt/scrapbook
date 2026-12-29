@@ -1,4 +1,4 @@
-"""Try the sorting part from a terminal: python -m scrapbook sort FROM TO"""
+"""Open Scrapbook: python -m scrapbook. Sorting also works from a terminal: python -m scrapbook sort FROM TO"""
 
 import argparse
 import sys
@@ -56,7 +56,7 @@ def sure(question):
 
 def main(args=None):
     parser = argparse.ArgumentParser(prog="scrapbook", description="Sorts photos and videos into dated folders.")
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(dest="command")
     for name, about in (("preview", "show what would happen, and change nothing"), ("sort", "preview, ask, then sort")):
         command = commands.add_parser(name, help=about)
         command.add_argument("source", metavar="FROM")
@@ -64,9 +64,18 @@ def main(args=None):
         command.add_argument("--layout", choices=sorted(layout.PRESETS), default="month")
         command.add_argument("--move", action="store_true", help="move instead of copy")
     commands.add_parser("history", help="list what was done")
+    commands.add_parser("serve", help="show the pages in a browser, for working on Scrapbook").add_argument("--port", type=int, default=8790)
     for name, about in (("undo", "put things back"), ("remove-old", "clear the old folder after a copy")):
         commands.add_parser(name, help=about).add_argument("number", type=int)
     args = parser.parse_args(args)
+    if args.command is None:
+        from . import window
+
+        return window.run()
+    if args.command == "serve":
+        from . import window
+
+        return window.serve(args.port)
 
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # a name the terminal can't show must not stop the app
