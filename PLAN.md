@@ -1,8 +1,8 @@
 # Scrapbook: plan for v1.0.0
 
-**Status, December 29, 2026: building started. Steps 1 and 2 are done, and Enzo is trying the sorting part before step 3.** This replaces the Project Time Capsule rebuild plan.
+**Status, December 29, 2026: all six steps are built and pushed. Enzo is trying the app. Still to decide: bundling the three fonts, and publishing the demo website and version 1.0.0.** This replaces the Project Time Capsule rebuild plan.
 
-**Repo:** https://github.com/enzocrnt/scrapbook (empty for now). Ask before every push.
+**Repo:** https://github.com/enzocrnt/scrapbook Enzo allowed commits and pushes to `main` during this build. Ask before publishing the website, a release or a download.
 
 ## What it is
 
@@ -129,11 +129,11 @@ Code is copied from `../offload/offload` and `../Reroll/reroll-launch-check/rero
 ## Steps
 
 1. **Early checks (done, both passed).** Dropping a folder gives its full path, tested with a simulated drop in a real window. With 20,000 generated files, listing took 2 seconds and reading dates 10. A day page's first 48 previews took 0.4 seconds and 1,000 took 6.5. Two things could change the design, so they come first: whether dropping a folder on the window gives its full path, and how fast 20,000 generated files and a 1,000-file day load.
-2. **Sorting engine (built).** Rules 1 to 10 have tests. Rule 11 comes with the local server in step 3. Dates, layouts, scanning, preview, copy, move, history and Undo, with a test for every safety rule. **Pause: Enzo tries it on a small copied folder.**
-3. **Album and Sort in the real window.** The mockup's look with real files. **Pause: Enzo tries it.**
-4. **Naming, trips and fixing dates.** These rename and move real folders, so they get their own round of tests.
-5. **Everything else.** Favorites, search, cameras, Clean up, copy to a folder, slideshow, On this day, covers, Print a page. **Pause: Enzo tries it.**
-6. **For other people.** The demo website made from the mockup, desktop icon, README, license, and tests on Windows, macOS and Linux. **Pause: ask before publishing anything.**
+2. **Sorting engine (built).** Rules 1 to 10 have tests. Rule 11 comes with the local server in step 3. Dates, layouts, scanning, preview, copy, move, history and Undo, with a test for every safety rule. 
+3. **Album and Sort in the real window.** The mockup's look with real files. **Built.**
+4. **Naming, trips and fixing dates.** These rename and move real folders, so they get their own round of tests. **Built.**
+5. **Everything else.** Favorites, search, cameras, Clean up, copy to a folder, slideshow, On this day, covers, Print a page. **Built.**
+6. **For other people.** The demo website made from the mockup, desktop icon, README, license, and tests on Windows, macOS and Linux. **Built, not published.** `python tools/build_site.py` makes the website.
 
 ## How we'll know it works
 
