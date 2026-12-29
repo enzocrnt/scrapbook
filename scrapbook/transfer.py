@@ -1,0 +1,311 @@
+"""Copy, move, undo, and clear out the old folder. The only part that changes files.
+
+Three habits keep photos safe here:
+- A copy is written under a temporary name, read back and compared, and only then gets its real name.
+- A file is never written over. If a name is taken, the file is skipped and reported.
+- Every change is in the history before it happens.
+"""
+
+import errno
+import hashlib
+import os
+import shutil
+
+from . import bin as recycle_bin
+from . import paths, scan
+from . import plan as planning
+from .scan import PART, Stopped, file_hash
+
+_FULL = {errno.ENOSPC, getattr(errno, "EDQUOT", errno.ENOSPC)}
+_FULL_WINDOWS = {39, 112}
+_OTHER_DRIVE_WINDOWS = 17
+
+
+class Skip(Exception):
+    """This one file is left as it is, and why."""
+
+
+class CannotGoOn(Exception):
+    """Nothing more can be done in this run: a drive is full or gone."""
+
+
+# ----- single files --------------------------------------------------------------------------
+def place(old, new):
+    """Rename without ever replacing a file. Plain renaming would replace one on macOS and Linux."""
+    if os.name == "nt":
+        os.rename(old, new)
+        return
+    try:
+        os.link(old, new)  # fails if the name is taken
+    except OSError as error:
+        if error.errno not in (errno.EPERM, errno.ENOTSUP, errno.EMLINK, errno.ENOSYS):
+            raise
+        os.close(os.open(new, os.O_CREAT | os.O_EXCL))  # this drive has no links: claim the name first
+        os.replace(old, new)
+        return
+    os.unlink(old)
+
+
+def _discard(path):
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+def copy_checked(old, new, stop=None, on_bytes=None):
+    """Copy a file, prove the copy is identical, then give it its real name. Returns its fingerprint."""
+    if os.path.lexists(new):
+        raise Skip("a file with that name is already there")
+    part, digest, before = new + PART, None, os.stat(old)
+    try:
+        reading = hashlib.blake2b(digest_size=16)
+        with open(old, "rb") as source, open(part, "wb") as target:
+            while block := source.read(scan.CHUNK):
+                if stop and stop():
+                    raise Stopped()
+                reading.update(block)
+                target.write(block)
+                if on_bytes:
+                    on_bytes(len(block))
+            target.flush()
+            os.fsync(target.fileno())
+        digest = reading.hexdigest()
+        if file_hash(part, stop=stop) != digest:
+            raise OSError("The copy didn't match, so it was thrown away.")
+        after = os.stat(old)
+        if (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+            raise Skip("it changed while it was being copied")
+        os.utime(part, ns=(before.st_atime_ns, before.st_mtime_ns))
+        place(part, new)
+    except BaseException:
+        _discard(part)
+        raise
+    return digest
+
+
+def _why(error):
+    if isinstance(error, PermissionError):
+        return "it's open in another program, or you don't have permission"
+    if isinstance(error, FileNotFoundError):
+        return "it's no longer there"
+    if isinstance(error, FileExistsError):
+        return "a file with that name is already there"
+    return error.strerror or str(error)
+
+
+def _check_drives(error, *folders):
+    """Stop the whole run when the problem isn't about one file."""
+    if error.errno in _FULL or getattr(error, "winerror", None) in _FULL_WINDOWS:
+        raise CannotGoOn("The drive is full. Free up some space, then sort again to carry on.") from None
+    for folder in folders:
+        if not os.path.isdir(folder):
+            raise CannotGoOn(f"{folder} can't be reached. Check that its drive is plugged in.") from None
+
+
+# ----- sorting -------------------------------------------------------------------------------
+def sort(plan, history, on_progress=None, stop=None):
+    """Do exactly what the plan says. Returns the run's number in the history."""
+    planning.check_folders(plan.source, plan.album)
+    if not plan.going:
+        raise planning.Refused("There is nothing new to sort.")
+    if plan.needs > shutil.disk_usage(planning._nearest(plan.album)).free:
+        raise planning.Refused("There isn't enough free space on the album's drive.")
+    run = history.start(
+        plan.mode, plan.source, plan.album,
+        [(plan.mode, i.file.path, i.to, i.file.size, i.file.mtime_ns, None) for i in plan.going],
+    )  # fmt: skip
+
+    def one(file):
+        now = os.stat(file["old"])
+        if (now.st_size, now.st_mtime_ns) != (file["size"], file["mtime_ns"]):
+            raise Skip("it changed after the preview")
+        if os.path.lexists(file["new"]):
+            raise Skip("a file with that name is already there")
+        _make_folder(os.path.dirname(file["new"]), history, run)
+        return _move(file, stop) if file["how"] == "move" else {"hash": copy_checked(file["old"], file["new"], stop)}
+
+    return _each(history, run, history.files(run), one, (plan.source, plan.album), on_progress, stop)
+
+
+def _move(file, stop):
+    old, new = file["old"], file["new"]
+    try:
+        place(old, new)
+        return {}
+    except OSError as error:
+        if error.errno != errno.EXDEV and getattr(error, "winerror", None) != _OTHER_DRIVE_WINDOWS:
+            raise
+    digest = copy_checked(old, new, stop)  # another drive: copy, check, and only then remove the first one
+    try:
+        os.unlink(old)
+    except OSError:
+        return {"how": "copy", "hash": digest, "note": "copied, but the first file couldn't be removed"}
+    return {"hash": digest}
+
+
+def _each(history, run, files, one, folders, on_progress, stop):
+    """Handle files one by one. One bad file is written down and the rest carry on."""
+    state, note = "done", ""
+    try:
+        for n, file in enumerate(files, 1):
+            if stop and stop():
+                raise Stopped()
+            try:
+                changes = {"state": "done", **one(file)}
+                if file["how"] != "remove":
+                    changes["new_mtime_ns"] = _modified(file)
+            except Skip as reason:
+                changes = {"state": "skipped", "note": str(reason)}
+            except recycle_bin.CannotRecycle as reason:
+                changes = {"state": "skipped", "note": str(reason)}
+            except OSError as error:
+                _check_drives(error, *folders)
+                changes = {"state": "failed", "note": _why(error)}
+            history.mark(file["id"], **changes)
+            if on_progress:
+                on_progress(n, len(files))
+    except Stopped:
+        state, note = "stopped", "You stopped it."
+    except CannotGoOn as reason:
+        state, note = "stopped", str(reason)
+    history.finish(run, state, note)
+    return run
+
+
+def _modified(file):
+    try:
+        return os.stat(file["new"]).st_mtime_ns  # some drives round the time, so note what they kept
+    except OSError:
+        return file["mtime_ns"]
+
+
+def _make_folder(folder, history, run):
+    """Create a folder, and remember it so Undo can take it away again."""
+    missing = []
+    while not os.path.isdir(folder):
+        missing.append(folder)
+        if os.path.dirname(folder) == folder:
+            break
+        folder = os.path.dirname(folder)
+    for path in reversed(missing):
+        history.made_folder(run, path)
+        os.mkdir(path)
+
+
+# ----- after a copy: clear out the old folder ------------------------------------------------
+def remove_old(run, history, on_progress=None, stop=None):
+    """Send the first files of a copy to the Recycle Bin, each one only if its copy is still identical."""
+    copied = history.run(run)
+    files = [f for f in history.files(run, "done") if f["how"] == "copy" and os.path.lexists(f["old"])]
+    if not files:
+        raise planning.Refused("There is nothing left to remove from the old folder.")
+    removal = history.start(
+        "remove", copied["source"], copied["album"],
+        [("remove", f["old"], f["new"], f["size"], f["mtime_ns"], f["hash"]) for f in files],
+    )  # fmt: skip
+
+    def one(file):
+        if not os.path.isfile(file["new"]):
+            raise Skip("its copy is gone, so this one was kept")
+        if os.path.samefile(file["old"], file["new"]):
+            raise Skip("it's the only one, so it was kept")
+        if not file_hash(file["old"], stop=stop) == file_hash(file["new"], stop=stop) == file["hash"]:
+            raise Skip("it isn't the same as its copy anymore, so both were kept")
+        recycle_bin.recycle(file["old"])
+        return {}
+
+    folders = (copied["source"], copied["album"])
+    return _each(history, removal, history.files(removal), one, folders, on_progress, stop)
+
+
+# ----- undo ----------------------------------------------------------------------------------
+def undo(run, history, on_progress=None, stop=None):
+    """Put things back. Returns [(file, why it was left)] for anything that couldn't be."""
+    details = history.run(run)
+    if details["state"] == "undone":
+        raise planning.Refused("This was already undone.")
+    files = history.files(run, "done")
+    if not files:
+        raise planning.Refused("There is nothing to undo here.")
+    history.set_state(run, "undoing")
+    back = {"copy": _undo_copy, "move": _undo_move, "remove": _undo_remove}
+    left, note = [], ""
+    try:
+        for n, file in enumerate(reversed(files), 1):
+            if stop and stop():
+                raise Stopped()
+            try:
+                back[file["how"]](file, stop)
+                history.mark(file["id"], state="undone", note="")
+            except (Skip, recycle_bin.CannotRecycle) as reason:
+                left.append((file["new"], str(reason)))
+            except OSError as error:
+                _check_drives(error, details["album"])
+                left.append((file["new"], _why(error)))
+            if on_progress:
+                on_progress(n, len(files))
+    except Stopped:
+        note = "You stopped it."
+    except CannotGoOn as reason:
+        note = str(reason)
+    for folder in sorted(history.folders(run), key=len, reverse=True):
+        try:
+            os.rmdir(folder)  # only works on an empty folder
+        except OSError:
+            pass
+    history.set_state(run, "partly undone" if history.files(run, "done") else "undone", note)
+    return left
+
+
+def _undo_copy(file, stop):
+    if not os.path.lexists(file["new"]):
+        if os.path.lexists(file["old"]):
+            return  # the copy is already gone
+        raise Skip("both files are gone")
+    if not os.path.isfile(file["old"]):
+        raise Skip("the first file is gone, so the copy was kept")
+    if file_hash(file["new"], stop=stop) != file["hash"]:
+        raise Skip("it was changed since, so it was kept")
+    if file_hash(file["old"], stop=stop) != file["hash"]:
+        raise Skip("the first file is different now, so the copy was kept")
+    if os.path.samefile(file["old"], file["new"]):
+        raise Skip("it's the only one, so it was kept")
+    recycle_bin.recycle(file["new"])
+
+
+def _undo_move(file, stop):
+    old, new = file["old"], file["new"]
+    if not os.path.lexists(new):
+        if os.path.isfile(old) and os.path.getsize(old) == file["size"]:
+            return  # it's already back
+        raise Skip("it isn't there anymore")
+    now = os.stat(new)
+    if (now.st_size, now.st_mtime_ns) != (file["size"], file["new_mtime_ns"]):
+        raise Skip("it was changed since, so it stayed")
+    if os.path.lexists(old):
+        # An earlier Undo to another drive may have been cut off after the copy, before this one was removed.
+        if paths.key(old) != paths.key(new) and os.path.isfile(old) and file_hash(old) == file_hash(new):
+            os.unlink(new)
+            return
+        raise Skip("another file has its old name now, so it stayed")
+    os.makedirs(os.path.dirname(old), exist_ok=True)
+    try:
+        place(new, old)
+    except OSError as error:
+        if error.errno != errno.EXDEV and getattr(error, "winerror", None) != _OTHER_DRIVE_WINDOWS:
+            raise
+        copy_checked(new, old, stop)
+        os.unlink(new)
+
+
+def _undo_remove(file, stop):
+    old, new = file["old"], file["new"]
+    if os.path.lexists(old):
+        if os.path.isfile(old) and file_hash(old, stop=stop) == file["hash"]:
+            return  # restored from the Recycle Bin by hand
+        raise Skip("another file has its old name now")
+    if not os.path.isfile(new) or file_hash(new, stop=stop) != file["hash"]:
+        raise Skip("its copy is gone or was changed. Look in the Recycle Bin")
+    os.makedirs(os.path.dirname(old), exist_ok=True)
+    copy_checked(new, old, stop)
