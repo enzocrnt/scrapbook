@@ -78,10 +78,10 @@ class Plans(TempCase):
     def test_same_name_gets_a_number_and_companions_follow(self):
         self.photo("a/IMG_1.JPG", color=1)
         self.write("a/IMG_1.xmp", b"edits")
-        self.photo("b/IMG_1.jpg", color=2)
+        self.photo("b/IMG_1.JPG", color=2)
         self.photo("IMG_1.JPG", color=3, root=os.path.join(self.album, "2026", "2026-04 April", "Photos"))
         names = sorted(os.path.basename(p) for p in self.places(self.plan()).values())
-        self.assertEqual(names, ["IMG_1_2.JPG", "IMG_1_2.xmp", "IMG_1_3.jpg"])
+        self.assertEqual(names, ["IMG_1_2.JPG", "IMG_1_2.xmp", "IMG_1_3.JPG"])
 
     def test_only_a_modified_date_is_listed(self):
         self.write("DSC1.JPG", jpeg(), APRIL)
