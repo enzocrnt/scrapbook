@@ -11,3 +11,4 @@ last_run.json
 *.sqlite3
 .claude/settings.local.json
 .claude/
+_site/

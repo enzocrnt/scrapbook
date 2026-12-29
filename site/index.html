@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrapbook: sort your photo folders and flip through them like an album</title>
+<meta name="description" content="A free app for your own computer. It sorts messy folders of photos and videos into dated folders, then shows them as a scrapbook.">
+<meta property="og:title" content="Scrapbook">
+<meta property="og:description" content="Sort your photo folders and flip through them like an album. Free, and your photos stay on your computer.">
+<meta property="og:image" content="https://enzocrnt.github.io/scrapbook/album.jpg">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="44" height="44">Scrapbook</a>
+  <nav><a href="#how">How it works</a><a href="#install">Install</a><a href="https://github.com/enzocrnt/scrapbook">GitHub</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>Sort your photo folders and flip through them like an album.</h1>
+    <p>Scrapbook turns a messy folder into dated folders, then shows them as pages you can turn.</p>
+    <div class="go"><a class="btn main" href="demo/">Try the online demo</a><a class="btn" href="#install">Install it, free</a></div>
+    <a class="shot" href="demo/"><img src="album.jpg" width="1440" height="960" alt="A scrapbook open on a year page, with a taped photo for each month"></a>
+    <p class="cap">sample photos from the demo</p>
+  </section>
+
+  <section class="paper" id="how">
+    <h2>From one messy folder to an album</h2>
+    <ol class="steps">
+      <li><b>Pick a folder.</b> Any pile of photos and videos will do: camera, phone, old backups.</li>
+      <li><b>See the result first.</b> Every folder it will make is shown before a single file is touched.</li>
+      <li><b>Copy or move.</b> Every copy is checked against the first file. Existing files are never replaced.</li>
+      <li><b>Open the album.</b> Turn through years and months, and name the days you want to remember.</li>
+    </ol>
+    <img src="sort.jpg" width="1440" height="960" loading="lazy" alt="The Sort page: a messy folder on the left, and the folders it will become on the right">
+  </section>
+
+  <section class="paper two">
+    <div>
+      <h2>Your folders are the album</h2>
+      <p>Name a day "Beach day" and the real folder gets that name too. Rename it in File Explorer and the album follows. If you stop using Scrapbook, your photos are still neatly sorted.</p>
+    </div>
+    <ul>
+      <li><b>Undo, even later.</b> Sorting, names, dates and deleted photos are all in History.</li>
+      <li><b>Trips and days.</b> Give one day or a whole week a name.</li>
+      <li><b>Fix wrong dates.</b> The photo moves to the right folder and the file itself isn't edited.</li>
+      <li><b>Clean up.</b> Find exact duplicates, old screenshots and huge videos.</li>
+      <li><b>Print a page.</b> Save a month as a PDF or a picture.</li>
+      <li><b>On this day.</b> See the same date in past years.</li>
+    </ul>
+  </section>
+
+  <section class="paper" id="install">
+    <h2>Install</h2>
+    <div class="os" role="group" aria-label="Your computer"><button data-os="win" aria-pressed="true">Windows</button><button data-os="unix" aria-pressed="false">macOS or Linux</button></div>
+    <ol>
+      <li>Get Python 3.12 or newer from <a href="https://www.python.org/downloads/">python.org</a>.<span data-for="win"> In its installer, tick <b>Add python.exe to PATH</b>.</span></li>
+      <li>Install Scrapbook from a terminal:
+        <div class="cmd"><code data-win='python -m pip install "git+https://github.com/enzocrnt/scrapbook"' data-unix='python3 -m pip install "git+https://github.com/enzocrnt/scrapbook"'>python -m pip install "git+https://github.com/enzocrnt/scrapbook"</code><button data-copy>Copy</button></div>
+        <small>This needs <a href="https://git-scm.com/downloads">Git</a>.</small></li>
+      <li><span data-for="win">Put its icon on your desktop:</span><span data-for="unix" hidden>Open it:</span>
+        <div class="cmd"><code data-win="python -m scrapbook shortcut" data-unix="python3 -m scrapbook">python -m scrapbook shortcut</code><button data-copy>Copy</button></div></li>
+    </ol>
+    <p class="note">Scrapbook has no account and uploads nothing. Try it on a copy of a small folder first. It has been used on Windows; macOS and Linux are newer ground.</p>
+  </section>
+</main>
+<footer>Free and open source, MIT license. <a href="https://github.com/enzocrnt/scrapbook">Source on GitHub</a></footer>
+<script src="site.js"></script>
+</body>
+</html>
