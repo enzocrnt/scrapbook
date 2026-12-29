@@ -87,13 +87,13 @@ def check_folders(source, album):
         raise Refused("The From folder can't be found. If it's on another drive, check that it's plugged in.")
     if os.path.exists(album) and not os.path.isdir(album):
         raise Refused("The To location is a file, not a folder.")
-    if not os.path.isdir(_nearest(album)):
+    if not os.path.isdir(nearest(album)):
         raise Refused("The To folder's drive can't be found. Check that it's plugged in.")
     if paths.key(source) == paths.key(album):
         raise Refused("From and To are the same folder. Choose a different one for the album.")
 
 
-def _nearest(folder):
+def nearest(folder):
     """The folder itself, or the closest one above it that already exists."""
     while not os.path.isdir(folder) and os.path.dirname(folder) != folder:
         folder = os.path.dirname(folder)
@@ -101,10 +101,10 @@ def _nearest(folder):
 
 
 def same_drive(source, album):
-    return os.stat(source).st_dev == os.stat(_nearest(album)).st_dev
+    return os.stat(source).st_dev == os.stat(nearest(album)).st_dev
 
 
-def _groups(files):
+def group_files(files):
     """Put files that belong together in one group: RAW and JPEG, Live Photos, edits and camera notes."""
     by_name, groups, alone = {}, [], []
     for file in files:
@@ -133,21 +133,44 @@ def _groups(files):
     return groups, alone
 
 
-def make(source, album, choices=None, mode="copy", index=None, skip=(), on_progress=None, stop=None):
-    """Read both folders and return the Plan. `skip` holds folders in From that were unticked."""
+@dataclass
+class Look:
+    """What was found in both folders, before deciding where anything goes."""
+
+    source: str
+    album: str
+    files: list
+    left: list
+    there: dict  # {size: files already in the album}
+
+
+def look(source, album, index, skip=(), on_progress=None, stop=None):
+    """Read both folders. `skip` holds folders in From that were unticked."""
     check_folders(source, album)
-    if mode not in ("copy", "move"):
-        raise Refused("Choose Copy or Move.")
     source, album = os.path.abspath(source), os.path.abspath(album)
-    choices, index = choices or layout.Layout(), index or scan.Index()
     app = [paths.APP_DIR, paths.data_dir()]
 
     unticked = [os.path.join(source, folder) for folder in skip]
     files, left = index.scan(source, [*app, *unticked, album], on_progress, stop)
     there = index.sizes(album, [*app, source], stop) if os.path.isdir(album) else {}
-    plan = Plan(source, album, mode, left=left)
+    return Look(source, album, files, left, there)
 
-    groups, alone = _groups(files)
+
+def make(source, album, choices=None, mode="copy", index=None, skip=(), on_progress=None, stop=None):
+    """Read both folders and return the Plan."""
+    index = index or scan.Index()
+    return arrange(look(source, album, index, skip, on_progress, stop), choices, mode, index, stop)
+
+
+def arrange(seen, choices=None, mode="copy", index=None, stop=None):
+    """Decide where each file goes."""
+    if mode not in ("copy", "move"):
+        raise Refused("Choose Copy or Move.")
+    source, album, files, there = seen.source, seen.album, seen.files, seen.there
+    choices, index = choices or layout.Layout(), index or scan.Index()
+    plan = Plan(source, album, mode, left=list(seen.left))
+
+    groups, alone = group_files(files)
     plan.left += [(note.rel, "the photo or video it belongs to isn't here") for note in alone]
     trust = {name: n for n, name in enumerate(dates.SOURCES)}
     # When two files are identical, the one with companions and the better date is kept.
@@ -212,8 +235,9 @@ def make(source, album, choices=None, mode="copy", index=None, skip=(), on_progr
             if sizes[file.size] > 1 or file.size in there:
                 kept.setdefault(contents(file), spot)
     index.save()
+    plan.items.sort(key=lambda item: os.path.dirname(item.to))  # folder by folder, so progress is easy to follow
 
     moves_inside = mode == "move" and same_drive(source, album)
     plan.needs = 0 if moves_inside else sum(item.file.size for item in plan.going)
-    plan.free = shutil.disk_usage(_nearest(album)).free
+    plan.free = shutil.disk_usage(nearest(album)).free
     return plan

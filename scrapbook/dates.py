@@ -138,6 +138,23 @@ def _movie_date(index):
         return None
 
 
+def video_seconds(path):
+    """How long an MP4 or MOV plays, or 0 when the file doesn't say."""
+    try:
+        with open(path, "rb") as file:
+            index = _movie_index(file, os.fstat(file.fileno()).st_size)
+    except OSError:
+        return 0
+    at = index.find(b"mvhd")
+    if at < 0:
+        return 0
+    wide = index[at + 4 : at + 5] == b"\1"
+    start = at + (24 if wide else 16)
+    scale = int.from_bytes(index[start : start + 4], "big")
+    length = int.from_bytes(index[start + 4 : start + (12 if wide else 8)], "big")
+    return round(length / scale) if scale and length < scale * 360_000 else 0
+
+
 def when_taken(path, mtime):
     name = os.path.basename(path)
     named, has_time = from_name(name)

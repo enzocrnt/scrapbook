@@ -16,7 +16,7 @@ from . import dates, media, paths
 PART = ".scrapbook-part"  # a copy that hasn't been checked yet
 CHUNK = 4 * 1024 * 1024
 
-_VERSION = 1  # raise this when dates are read differently: everything is read again
+_VERSION = 2  # raise this when dates are read differently: everything is read again
 _SYSTEM_FOLDERS = {
     "$recycle.bin", "system volume information", "appdata", "node_modules", "__pycache__",
 }  # fmt: skip
@@ -43,6 +43,7 @@ class File:
     taken: datetime.datetime | None = None
     source: str = ""
     camera: str = ""
+    seconds: int = 0
 
 
 def file_hash(path, on_bytes=None, stop=None):
@@ -105,7 +106,7 @@ class Index:
             self._db.execute(f"PRAGMA user_version = {_VERSION}")
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER,"
-            " taken TEXT, source TEXT, camera TEXT, hash TEXT)"
+            " taken TEXT, source TEXT, camera TEXT, hash TEXT, seconds INTEGER)"
         )
         self._db.commit()
 
@@ -126,9 +127,9 @@ class Index:
         taken = dates.when_taken(path, mtime_ns / 1e9)
         with self._lock:
             self._db.execute(
-                "INSERT INTO files VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET size = excluded.size,"
+                "INSERT INTO files (path, size, mtime_ns, taken, source, camera, hash) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (path) DO UPDATE SET size = excluded.size,"
                 " mtime_ns = excluded.mtime_ns, taken = excluded.taken, source = excluded.source,"
-                " camera = excluded.camera, hash = excluded.hash",
+                " camera = excluded.camera, hash = excluded.hash, seconds = NULL",
                 (os.path.normcase(path), size, mtime_ns, taken.at.isoformat(), taken.source, taken.camera,
                  known[3] if known else None),
             )  # fmt: skip
@@ -147,6 +148,26 @@ class Index:
                 (os.path.normcase(path), size, mtime_ns, digest),
             )
         return digest
+
+    def seconds(self, path, size, mtime_ns):
+        """A video's length. Call `details` first, which makes the row this is kept in."""
+        name = os.path.normcase(path)
+        with self._lock:
+            row = self._db.execute("SELECT seconds FROM files WHERE path = ?", (name,)).fetchone()
+        if row and row[0] is not None:
+            return row[0]
+        length = dates.video_seconds(path)
+        with self._lock:
+            self._db.execute("UPDATE files SET seconds = ? WHERE path = ?", (length, name))
+        return length
+
+    def moved(self, pairs):
+        """Files that changed place keep what is known about them, so they aren't read again."""
+        with self._lock:
+            for old, new in pairs:
+                self._db.execute("DELETE FROM files WHERE path = ?", (os.path.normcase(new),))
+                self._db.execute("UPDATE files SET path = ? WHERE path = ?", (os.path.normcase(new), os.path.normcase(old)))
+            self._db.commit()
 
     def save(self):
         with self._lock:

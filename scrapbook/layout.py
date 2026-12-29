@@ -26,7 +26,8 @@ NO_CAMERA = "Unknown camera"
 
 _NOT_ALLOWED = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)
-_TRIP = re.compile(r" to \d\d-\d\d\b")  # "2026-04-03 to 04-06 Beach week" isn't the folder for April 3
+# "2026-04-03 to 04-06 Beach week" isn't the folder for April 3
+_TRIP = re.compile(rf" to (\d|({'|'.join(MONTHS)}) \d)")
 
 
 class BadLayout(ValueError):
@@ -43,6 +44,8 @@ def name_problem(name):
         return f"Windows keeps the name {name.strip()} for itself."
     if name != name.strip() or name.endswith("."):
         return "Folder names can't start or end with a space, or end with a period."
+    if len(name) > 80:
+        return "That name is too long. Use up to 80 letters."  # Windows has a limit for the whole path
     return None
 
 
