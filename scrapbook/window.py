@@ -131,6 +131,20 @@ def run():
     return 0
 
 
+def main():
+    """For the icon, which has no terminal: when opening fails, say so and keep the details."""
+    try:
+        return run()
+    except Exception:
+        import traceback
+
+        log = os.path.join(paths.data_dir(), "error.log")
+        with open(log, "w", encoding="utf-8") as file:
+            traceback.print_exc(file=file)
+        _say(f"Scrapbook couldn't open. The details are in {log}")
+        return 1
+
+
 def serve(port):
     """The same page in a browser, for working on Scrapbook itself."""
     app = App()

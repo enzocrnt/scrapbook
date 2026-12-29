@@ -64,6 +64,7 @@ def main(args=None):
         command.add_argument("--layout", choices=sorted(layout.PRESETS), default="month")
         command.add_argument("--move", action="store_true", help="move instead of copy")
     commands.add_parser("history", help="list what was done")
+    commands.add_parser("shortcut", help="put an icon on the desktop and in the Start menu (Windows)")
     commands.add_parser("serve", help="show the pages in a browser, for working on Scrapbook").add_argument("--port", type=int, default=8790)
     for name, about in (("undo", "put things back"), ("remove-old", "clear the old folder after a copy")):
         commands.add_parser(name, help=about).add_argument("number", type=int)
@@ -80,6 +81,11 @@ def main(args=None):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # a name the terminal can't show must not stop the app
     try:
+        if args.command == "shortcut":
+            from . import shortcut
+
+            print("Made:\n" + "\n".join(f"  {path}" for path in shortcut.make()))
+            return 0
         if args.command == "preview":
             show(prepare(args))
             print("\nNothing was changed. This was only a preview.")

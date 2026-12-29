@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrapbook-photos"
+description = "Sort your photo folders and flip through them like an album."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["Pillow>=10", "pillow-heif>=0.16", "Send2Trash>=1.8.2", "pywebview>=6"]
+dynamic = ["version"]
+classifiers = [
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Multimedia :: Graphics",
+]
+
+[project.urls]
+Homepage = "https://github.com/enzocrnt/scrapbook"
+
+[project.scripts]
+scrapbook = "scrapbook.__main__:main"
+
+[project.gui-scripts]
+scrapbook-app = "scrapbook.window:main"
+
+[tool.setuptools]
+packages = ["scrapbook"]
+
+[tool.setuptools.dynamic]
+version = { attr = "scrapbook.__version__" }
+
+[tool.setuptools.package-data]
+scrapbook = ["start.pyw", "web/*", "web/sounds/*"]
