@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrapbook</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/web/style.css">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<header class="desk-bar">
+  <h1><img src="/web/icon.svg" alt="" width="44" height="44">Scrapbook</h1>
+  <form class="find" id="findf" role="search"><svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.300a4.500 4.500 0 1 0 .1 0M10.400 10.300 14 14"/></svg><input type="search" id="find" placeholder="Search your album" aria-label="Search your album" autocomplete="off"></form>
+  <span class="morew" id="setts"><button class="scrap" data-more aria-expanded="false"><svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.500h6M11.500 4.500H14M2 11.500h2.500M8 11.500h6M9.700 2.700a1.800 1.800 0 1 0 .1 0M6.200 9.700a1.800 1.800 0 1 0 .1 0"/></svg>Settings</button><div class="menu mockm setm" hidden><span class="tape mustard" aria-hidden="true"></span><b class="mt">settings</b>
+    <label><input type="checkbox" id="askdel"><span>Ask before deleting a photo<small>Clean up always asks</small></span></label><label><input type="checkbox" id="sound"><span>Page and tab sounds</span></label><label><input type="checkbox" id="motion"><span>Page turning movement</span></label>
+    <div class="setalbum"><span>Album folder<small id="albumat"></small></span><button class="link" data-openalbum>Change</button></div></div></span>
+</header>
+<main class="book-wrap">
+  <nav class="tabs" aria-label="Pages" id="tabs" data-style="paper"></nav>
+  <div class="book" id="book">
+    <section class="page left" id="L"></section>
+    <section class="page right" id="R"></section>
+    <div class="rings"></div>
+  </div>
+</main>
+<dialog id="look" aria-label="Photo"></dialog>
+<dialog id="reel" aria-label="Slideshow"></dialog>
+<dialog id="sheetd" aria-label="Print a page"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/web/art.js"></script>
+<script src="/web/data.js"></script>
+<script src="/web/album.js"></script>
+<script src="/web/sort.js"></script>
+<script src="/web/more.js"></script>
+<script src="/web/main.js"></script>
+</body>
+</html>
