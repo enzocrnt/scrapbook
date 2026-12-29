@@ -223,6 +223,13 @@ class Rule11(AppCase):
                 self.assertEqual(got, code)
                 self.assertIn("error", json.loads(answer))
 
+    def test_a_new_preview_replaces_one_still_running(self):
+        self.app.run("plan", lambda job: job.stopping.wait(10), wait=0)
+        old = self.app.job
+        self.app.run("plan", lambda job: "new", wait=5)
+        self.assertTrue(old.finished.is_set())
+        self.assertEqual(self.app.job.result, "new")
+
     def test_one_thing_at_a_time(self):
         gate = threading.Event()
         self.addCleanup(gate.set)

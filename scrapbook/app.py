@@ -88,7 +88,9 @@ class App:
         """Start `work(job)` in the background. Quick ones are finished by the time this returns."""
         with self._starting:
             if self.job and self.job.state == "running":
-                if self.job.kind == "open" and kind != "open":
+                if self.job.kind in ("plan", "twins"):  # these only read files, so the newer request wins
+                    self.job.stopping.set()
+                if self.job.kind in ("plan", "twins") or (self.job.kind == "open" and kind != "open"):
                     self.job.finished.wait(60)
                 if self.job.state == "running":
                     raise Busy("Scrapbook is still working on something. Wait for it to finish, or stop it first.")
@@ -414,7 +416,7 @@ class App:
                 self.look = planning.look(source, album, self.index, (), job.progress, job.stopping.is_set)
                 self._look_for = key
             self.plan = None
-            made = planning.arrange(self.look, choices, mode, self.index, job.stopping.is_set)
+            made = planning.arrange(self.look, choices, mode, self.index, job.stopping.is_set, job.progress)
             self.plan = (made, choices)
             return self._show_plan(made, choices)
 

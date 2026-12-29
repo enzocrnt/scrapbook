@@ -92,7 +92,7 @@ async function planNow(n = ++planning, again = false) {
   while (T.running) { api('stop', { job: T.running }).catch(() => {}); await pause(60); if (n !== planning) return false; }
   T.running = -1;
   try {
-    const job = await run('plan', { source: T.src, album: T.dst, mode: T.mode, layout: layoutNow(), again }, j => { T.running = j.id; if ($('#lookn') && j.done) $('#lookn').textContent = `looking through your files, ${num(j.done)} so far`; });
+    const job = await run('plan', { source: T.src, album: T.dst, mode: T.mode, layout: layoutNow(), again }, j => { T.running = j.id; if ($('#lookn') && j.done) $('#lookn').textContent = j.total ? `comparing files, ${num(j.done)} of ${num(j.total)}` : `looking through your files, ${num(j.done)} so far`; });
     if (n !== planning || job.state !== 'done') return false;
     const first = !T.plan; T.plan = job.result; T.stage = 'ready'; if (first || T.row !== '') T.row = ''; if (first) { const y = T.plan.rows.map(r => splitYear(r.folder)[0]).filter(Boolean).at(-1); T.open = y ? { [y]: true } : {}; }
     if (document.activeElement?.closest?.('#form')) { rows(); foot(); if (first) { const a = document.activeElement; if (!a.matches('input[type=text], select')) form(); } } else form(); return true;

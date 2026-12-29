@@ -162,7 +162,7 @@ def make(source, album, choices=None, mode="copy", index=None, skip=(), on_progr
     return arrange(look(source, album, index, skip, on_progress, stop), choices, mode, index, stop)
 
 
-def arrange(seen, choices=None, mode="copy", index=None, stop=None):
+def arrange(seen, choices=None, mode="copy", index=None, stop=None, on_progress=None):
     """Decide where each file goes."""
     if mode not in ("copy", "move"):
         raise Refused("Choose Copy or Move.")
@@ -199,7 +199,9 @@ def arrange(seen, choices=None, mode="copy", index=None, stop=None):
 
     taken_names = set()
     shelves = layout.Shelf(album)
-    for group in groups:
+    for n, group in enumerate(groups):
+        if on_progress and n % 50 == 0:
+            on_progress(n, len(groups))
         try:
             twins = [twin(file) for file in group]
         except OSError:

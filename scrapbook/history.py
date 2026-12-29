@@ -57,6 +57,7 @@ class History:
         self._busy = threading.RLock()
         self._db = sqlite3.connect(os.path.join(folder, "history.sqlite3"), check_same_thread=False)
         self._db.row_factory = sqlite3.Row
+        self._db.execute("PRAGMA journal_mode = WAL")  # one write to the disk per file, not four
         self._db.execute("PRAGMA synchronous = FULL")  # on disk before anything is moved
         self._db.executescript(_SCHEMA)
         if "title" not in {row["name"] for row in self._db.execute("PRAGMA table_info(runs)")}:

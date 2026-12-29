@@ -104,7 +104,7 @@ async function saveCopy() {
 const junk = () => { const year = `${TODAY.slice(0, 4) - 1}${TODAY.slice(4)}`, all = everything(); return { all, dup: (S.twins || []).map(([a]) => byKey.get(a)).filter(Boolean), shot: all.filter(x => x.kind === 'shot' && x.id < year), vid: all.filter(x => x.vid && x.size > 5e8).sort((a, b) => b.size - a.size) }; };
 async function findTwins() {
   if (S.twins || S.finding || bare()) return; S.finding = true; const pick = !S.bin.size;
-  try { const job = await run('twins', {}, j => { const e = $('#twinn'); if (e && j.total) e.textContent = `Comparing ${num(j.done)} of ${num(j.total)}`; }); S.twins = job.result?.pairs || []; if (pick && S.clean === 'dup') S.bin = new Set(S.twins.map(([a]) => a)); } catch (e) { S.twins = null; S.twinError = e.message; } finally { S.finding = false; }
+  try { const job = await run('twins', {}, j => { const e = $('#twinn'); if (e && j.total) e.textContent = `Comparing ${num(j.done)} of ${num(j.total)}`; }); S.twins = job.state === 'stopped' ? null : job.result?.pairs || []; if (pick && S.clean === 'dup') S.bin = new Set(S.twins.map(([a]) => a)); } catch (e) { S.twins = null; S.twinError = e.message; } finally { S.finding = false; }
   if (S.page === 4) recl();
 }
 const tickable = x => `<button class="th bt" data-bin="${x.key}" aria-pressed="${S.bin.has(x.key)}" aria-label="${esc(x.name)}, ${size(x.size)}">${pic(x, 'loading="lazy"')}</button>`;

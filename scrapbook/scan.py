@@ -50,7 +50,8 @@ def file_hash(path, on_bytes=None, stop=None):
     """A fingerprint of a file's contents. Two files with the same one are identical."""
     digest = hashlib.blake2b(digest_size=16)
     with open(path, "rb") as file:
-        while block := file.read(CHUNK):
+        size = min(CHUNK, os.fstat(file.fileno()).st_size + 1)  # a full-size buffer makes small files slow
+        while block := file.read(size):
             if stop and stop():
                 raise Stopped()
             digest.update(block)
@@ -59,8 +60,11 @@ def file_hash(path, on_bytes=None, stop=None):
     return digest.hexdigest()
 
 
-def walk(root, left, skip=()):
-    """Yield (path, relative path, details) for every normal file. `left` collects what is passed over."""
+def walk(root, left, skip=(), quick=False):
+    """Yield (path, relative path, details) for every normal file. `left` collects what is passed over.
+
+    `quick` trusts the folder listing for sizes and times. Every file is checked again before it's changed.
+    """
     skip = {paths.key(folder) for folder in skip}
     folders = [""]
     while folders:
@@ -86,7 +90,7 @@ def walk(root, left, skip=()):
                     else:
                         folders.append(name)
                 elif entry.is_file() and not entry.name.endswith(PART):
-                    yield entry.path, name, os.stat(entry.path)
+                    yield entry.path, name, entry.stat() if quick else os.stat(entry.path)
             except OSError:
                 left.append((name, "it can't be opened"))
     if not os.path.isdir(root):  # unplugged while looking: this would seem like an empty folder
@@ -120,8 +124,17 @@ class Index:
                 (os.path.normcase(path), size, mtime_ns),
             ).fetchone()
 
-    def details(self, path, size, mtime_ns):
-        known = self._known(path, size, mtime_ns)
+    def _all_known(self, root):
+        """Everything known below a folder at once, which is much faster than asking file by file."""
+        start = os.path.normcase(os.path.join(root, ""))
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT path, size, mtime_ns, taken, source, camera, hash FROM files WHERE path >= ? AND path < ?", (start, start + "\U0010ffff")
+            )
+            return {row[:3]: row[3:] for row in rows}
+
+    def details(self, path, size, mtime_ns, known=None):
+        known = known.get((os.path.normcase(path), size, mtime_ns)) if known is not None else self._known(path, size, mtime_ns)
         if known and known[0]:
             return dates.Taken(datetime.datetime.fromisoformat(known[0]), known[1], known[2])
         taken = dates.when_taken(path, mtime_ns / 1e9)
@@ -173,11 +186,12 @@ class Index:
         with self._lock:
             self._db.commit()
 
-    def scan(self, root, skip=(), on_progress=None, stop=None):
+    def scan(self, root, skip=(), on_progress=None, stop=None, quick=False):
         """Return (photos, videos and their companions; everything left alone, with the reason)."""
         found, left = [], []
+        known = self._all_known(root)
         try:
-            for path, rel, info in walk(root, left, skip):
+            for path, rel, info in walk(root, left, skip, quick):
                 if stop and stop():
                     raise Stopped()
                 # Macs leave "._IMG_1.jpg" beside IMG_1.jpg. It isn't a picture.
@@ -194,7 +208,7 @@ class Index:
                 file = File(path, rel, info.st_size, info.st_mtime_ns, kind)
                 if kind != "companion":
                     try:
-                        file.taken, file.source, file.camera = self.details(path, file.size, file.mtime_ns)
+                        file.taken, file.source, file.camera = self.details(path, file.size, file.mtime_ns, known)
                     except OSError:
                         left.append((rel, "it can't be opened"))
                         continue

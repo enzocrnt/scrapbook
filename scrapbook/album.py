@@ -387,7 +387,7 @@ def guess_layout(rels):
 def read(root, index, marks, choices=None, on_progress=None, stop=None):
     """Look through the album's folders and return an Album."""
     root = os.path.abspath(root)
-    files, left = index.scan(root, on_progress=on_progress, stop=stop)
+    files, left = index.scan(root, on_progress=on_progress, stop=stop, quick=True)
     groups, alone = planning.group_files(files)
     choices = choices or guess_layout([f.rel for f in files])
     known = marks.all([f for g in groups for f in g])
