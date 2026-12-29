@@ -23,7 +23,16 @@ def data_dir():
 
 def key(path):
     """One spelling per path, so the same folder is always recognized."""
-    return os.path.normcase(os.path.realpath(path))
+    path = os.path.normcase(os.path.realpath(path))
+    return path.lower() if sys.platform == "darwin" else path  # Macs ignore capitals too, but normcase doesn't
+
+
+def only_capitals(one, other):
+    """True when two names differ only in capitals and the disk says they're one file or folder."""
+    try:
+        return one != other and one.lower() == other.lower() and os.path.samefile(one, other)
+    except OSError:
+        return False
 
 
 def is_inside(path, folder):

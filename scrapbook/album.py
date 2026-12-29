@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-from . import layout, media
+from . import layout, media, paths
 from . import plan as planning
 
 _MONTH = "|".join(layout.MONTHS)
@@ -261,14 +261,14 @@ class Album:
             parts, tail, trip_dir, day_dir = self._target(photo, day_of(photo), names, trips, shelf)
             folder = os.path.join(self.root, *parts, *tail)
             old_folder = os.path.dirname(photo.main.path)
-            stays = _same_text(folder, old_folder)
+            stays = folder == old_folder
 
             def spots(n):
                 return [os.path.join(folder, media.numbered(os.path.basename(f.rel), n)) for f in photo.files]
 
             n = 1
             while not stays and any(
-                s.lower() in used or (os.path.lexists(s) and not _same_text(s, f.path, True))
+                s.lower() in used or (os.path.lexists(s) and not _same_place(s, f.path))
                 for s, f in zip(spots(n), photo.files)
             ):
                 n += 1
@@ -304,7 +304,7 @@ class Album:
                 if os.path.normcase(path) in moving or os.path.islink(path):
                     continue
                 spot = os.path.join(new, os.path.relpath(path, old))
-                if os.path.lexists(spot) and not _same_text(spot, path, True) or spot.lower() in used:
+                if os.path.lexists(spot) and not _same_place(spot, path) or spot.lower() in used:
                     continue
                 info = os.stat(path)
                 moving.add(os.path.normcase(path))
@@ -353,9 +353,9 @@ def _only_moves(change):
     return change
 
 
-def _same_text(one, other, exact=False):
-    """Whether two paths are the same place. A folder renamed only from "beach" to "Beach" still counts as a change."""
-    return os.path.normcase(one) == os.path.normcase(other) if exact else one == other
+def _same_place(one, other):
+    """A folder renamed only from "beach" to "Beach" holds the same files, so their names aren't taken."""
+    return one == other or paths.only_capitals(one, other)
 
 
 def _check_name(name):

@@ -32,7 +32,7 @@ class CannotGoOn(Exception):
 # ----- single files --------------------------------------------------------------------------
 def place(old, new):
     """Rename without ever replacing a file. Plain renaming would replace one on macOS and Linux."""
-    if os.name == "nt":
+    if os.name == "nt" or paths.only_capitals(old, new):
         os.rename(old, new)
         return
     try:
@@ -250,13 +250,14 @@ def rearrange(kind, title, album, moves, history, on_progress=None, stop=None):
 
 
 def _match_case(old, new):
-    """Renaming "beach" to "Beach": Windows sees one folder, so the folder itself is renamed."""
+    """Renaming "beach" to "Beach": Windows and macOS see one folder, so the folder itself is renamed."""
     old, new = old.split(os.sep), new.split(os.sep)
     for n, (was, now) in enumerate(zip(old, new), 1):
-        if os.path.normcase(was) != os.path.normcase(now):
-            return
         if was != now:
-            os.rename(os.sep.join([*new[: n - 1], was]), os.sep.join(new[:n]))
+            here, there = os.sep.join([*new[: n - 1], was]), os.sep.join(new[:n])
+            if not paths.only_capitals(here, there):
+                return
+            os.rename(here, there)
             old[n - 1] = now
 
 
@@ -389,9 +390,14 @@ def _undo_move(file, stop):
     now = os.stat(new)
     if (now.st_size, now.st_mtime_ns) != (file["size"], file["new_mtime_ns"]):
         raise Skip("it was changed since, so it stayed")
+    if paths.only_capitals(old, new):  # only the capitals changed, so there is one file, never a second copy to remove
+        _match_case(os.path.dirname(new), os.path.dirname(old))
+        if os.path.basename(old) != os.path.basename(new):
+            place(os.path.join(os.path.dirname(old), os.path.basename(new)), old)
+        return
     if os.path.lexists(old):
         # An earlier Undo to another drive may have been cut off after the copy, before this one was removed.
-        if paths.key(old) != paths.key(new) and os.path.isfile(old) and file_hash(old) == file_hash(new):
+        if os.path.isfile(old) and file_hash(old) == file_hash(new):
             os.unlink(new)
             return
         raise Skip("another file has its old name now, so it stayed")

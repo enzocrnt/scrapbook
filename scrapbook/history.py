@@ -179,6 +179,8 @@ def _how_far(file):
             return {}
         if not os.path.lexists(old):  # a copy is only given its real name after it was checked
             return {"state": "done", "new_mtime_ns": there.st_mtime_ns}
+        if paths.only_capitals(old, new):  # only its capitals were changing: one file, not a copy
+            return {}
         digest = scan.file_hash(new)
         if digest == scan.file_hash(old):  # both exist, so whatever the plan was, this is a copy
             return {"state": "done", "how": "copy", "hash": digest, "new_mtime_ns": there.st_mtime_ns}

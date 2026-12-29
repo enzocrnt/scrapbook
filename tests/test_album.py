@@ -108,6 +108,14 @@ class Naming(AppCase):
         self.assertIn("2026-04-04 Beach", os.listdir(os.path.join(self.album, "2026", "2026-04 April")))
         self.assertEqual(self.app.album.names, {D(2026, 4, 4): "Beach"})
 
+    def test_undoing_a_capitals_change_keeps_every_file(self):
+        self.change(what="day", day="2026-04-04", name="beach")
+        before = self.names()
+        _, done = self.change(what="day", day="2026-04-04", name="Beach")
+        self.assertEqual(len(self.names()), len(before))
+        self.finish(self.app.undo(done["run"]))
+        self.assertEqual(self.names(), before)
+
     def test_other_files_in_a_named_folder_come_along(self):
         self.change(what="day", day="2026-04-04", name="Beach")
         self.write(f"{self.M}/2026-04-04 Beach/edit.prproj", b"project", root=self.album)
