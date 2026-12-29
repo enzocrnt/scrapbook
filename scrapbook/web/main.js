@@ -36,9 +36,10 @@ const copyOf = el => { const c = el.cloneNode(true); c.removeAttribute('id'); c.
 async function turn(fwd, change) {
   if (turning) return; sfx.play('flip', fwd ? 1 : -1); const oldL = copyOf(L), oldR = copyOf(Rt); change(); if (!moving || document.hidden) return;
   if (innerWidth <= 900) { book.animate([{ opacity: .4 }, { opacity: 1 }], 180); return; }
+  // The turning page swings past the window's edge. Without this, a scrollbar flashes up and nudges the book.
   turning = true; const leaf = document.createElement('div'), under = fwd ? oldL : oldR; leaf.className = 'leaf';
-  const front = fwd ? oldR : copyOf(Rt), back = fwd ? copyOf(L) : oldL; back.classList.add('back'); leaf.append(front, back); under.classList.add('under'); under.style.left = fwd ? '0' : '50%'; book.append(under, leaf);
-  try { await leaf.animate([{ transform: `rotateY(${fwd ? 0 : -180}deg)` }, { transform: `rotateY(${fwd ? -180 : 0}deg)` }], { duration: 520, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' }).finished; } finally { leaf.remove(); under.remove(); turning = false; }
+  const front = fwd ? oldR : copyOf(Rt), back = fwd ? copyOf(L) : oldL; back.classList.add('back'); leaf.append(front, back); under.classList.add('under'); under.style.left = fwd ? '0' : '50%'; document.body.style.overflowY = document.documentElement.scrollHeight > document.documentElement.clientHeight ? 'scroll' : 'hidden'; book.append(under, leaf);
+  try { await leaf.animate([{ transform: `rotateY(${fwd ? 0 : -180}deg)` }, { transform: `rotateY(${fwd ? -180 : 0}deg)` }], { duration: 520, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' }).finished; } finally { leaf.remove(); under.remove(); document.body.style.overflowY = ''; turning = false; }
 }
 const go = (i, f = '#tabs [aria-current]') => { if (i === S.page) return; return turn(ORDER.indexOf(i) > ORDER.indexOf(S.page), () => { S.page = i; S.pick2 = null; S.tripForm = null; S.naming = ''; S.oldAsk = false; S.binAsk = false; if (i === 4) S.bin = new Set(S.clean === 'dup' ? (S.twins || []).map(([a]) => a) : []); if (S.view === 'search') S.view = 'year'; if (i === 1 && !locked() && !T.plan && T.stage !== 'looking') { T.dst ||= S.root; planSoon(); } draw(f); }); };
 const where = () => S.view === 'all' ? 0 : S.view === 'search' ? 1 : S.view === 'today' ? S.year * 10000 + 1 : S.view === 'year' ? S.year * 10000 : +S.month.replace('-', '') * 100 + (S.view === 'day' ? S.day : 0);

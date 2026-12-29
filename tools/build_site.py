@@ -36,6 +36,9 @@ def main():
     if not links or "https://fonts." in page:
         raise SystemExit("The mockup's font links changed.")
     page = swap(page, "</title>", '</title>\n<link rel="stylesheet" href="../fonts/fonts.css">')
+    # The same fix as in the app's own turn(): no scrollbar flashes up while a page turns.
+    page = swap(page, "book.append(under, leaf);", "document.body.style.overflowY = document.documentElement.scrollHeight > document.documentElement.clientHeight ? 'scroll' : 'hidden'; book.append(under, leaf);")
+    page = swap(page, "leaf.remove(); under.remove();", "leaf.remove(); under.remove(); document.body.style.overflowY = '';")
     page = swap(page, "Mockup options</button>", "Demo options</button>")
     page = swap(page, '<b class="mt">mockup options</b>', '<b class="mt">demo options</b>')
     page = swap(page, "This mockup keeps showing sample photos.", "This demo keeps showing sample photos.")
