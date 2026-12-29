@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Time Capsule (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Reenie+Beanie&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root {
+  --desk: #3a2519; --desk-line: #24150d; --desk-text: #f3e9dc;
+  --page: #e9e3d4; --page-edge: #b79f78; --ink: #26221f; --soft: #5b534a;
+  --card: #f8f5ec; --card-line: #c9bfaa; --field: #857a68;
+  --green: #22524a; --green-hover: #183f39; --on-green: #fff;
+  --scrap: #f6f2e6; --fringe: #fffdf6; --black-paper: #211f20; --chalk: #f0ece2;
+  --tape-green: #4d8076; --tape-plum: #7b6c8c; --tape-mustard: #c79a3d;
+  --stamp: #a3312b; --moth: #a98f5a; --moth-dark: #3b2f22; --leaf: #5f6b3c;
+  --frame: #fbfaf5; --red: #9c2a24;
+  --type: "Special Elite", "Courier New", monospace;
+  --hand: "Reenie Beanie", "Segoe Print", cursive;
+  --ui: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.45 var(--ui);
+  background-color: var(--desk);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='500'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .04 0 0 0 0 .02 0 0 0 1.5 -.45'/%3E%3C/filter%3E%3Crect width='900' height='500' filter='url(%23w)'/%3E%3C/svg%3E");
+  display: flex; flex-direction: column; align-items: center; padding: 14px 24px 34px;
+  overflow-x: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.desk-bar :focus-visible, .tabs :focus-visible { outline-color: #fff; }
+
+/* ---- desk bar ---- */
+.desk-bar { width: min(1320px, 100%); display: flex; align-items: center; gap: 10px; color: var(--desk-text); margin-bottom: 16px; }
+.desk-bar h1 { font: 400 20px/1 var(--type); margin: 0 auto 0 0; padding-top: 5px; }
+.desk-bar button { background: #0004; border: 1px solid #fff5; color: var(--desk-text); border-radius: 6px; padding: 7px 12px; font-size: 14px; }
+.desk-bar button:hover { background: #0008; }
+
+/* ---- book ---- */
+.book-wrap { width: min(1320px, 100%); position: relative; }
+.tabs { display: flex; gap: 12px; padding: 0 40px; position: relative; align-items: flex-end; height: 62px; }
+.tabs button { /* ribbon bookmarks: notched ends sticking out above the page */
+  border: 0; height: 47px; padding: 13px 20px 0; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; text-align: center; display: block; line-height: 20px;
+  background: linear-gradient(90deg, #0003, transparent 9% 91%, #0003), repeating-linear-gradient(0deg, #ffffff12 0 1px, transparent 1px 3px), var(--rb);
+  clip-path: polygon(0 0, 50% 9px, 100% 0, 100% 100%, 0 100%); transition: height .16s ease-out; }
+.tabs button { display: flex; align-items: flex-start; justify-content: center; }
+.tabs button:nth-child(3n+1) { --rb: #2f5f55; } .tabs button:nth-child(3n+2) { --rb: #655773; } .tabs button:nth-child(3n) { --rb: #7d5c18; }
+.tabs button:hover { height: 53px; }
+.tabs button[aria-current] { height: 62px; padding-top: 19px; --rb: #9a352c; }
+.tabs button:focus-visible { outline: 2px dashed #fff; outline-offset: -7px; }
+.book {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; perspective: 2600px; min-height: 752px;
+  filter: drop-shadow(0 24px 26px #000a);
+}
+.page {
+  position: relative; padding: 34px 52px 30px 40px; background-color: var(--page); overflow: hidden;
+  border-radius: 10px 3px 3px 12px; isolation: isolate; min-width: 0;
+}
+.page.right { padding: 34px 40px 30px 56px; border-radius: 3px 10px 12px 3px; }
+.page::before { /* age: stains and dirt, strongest at the edges */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .3 -.08'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 96% 97%, transparent 0 56px, #8b5e2c33 57px 61px, #8b5e2c14 62px 74px, transparent 76px),
+    radial-gradient(ellipse at 0 0, #8b5e2c55, transparent 28%),
+    radial-gradient(ellipse at 0 100%, #7a4c1f66, transparent 24%);
+  box-shadow: inset 0 0 46px var(--page-edge), inset 0 0 8px #6b451e66;
+}
+.page.right::before { transform: scaleX(-1) rotate(180deg); }
+.page::after { /* creases, and the shadow falling into the spine */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to left, #0005, transparent 7%),
+    linear-gradient(118deg, transparent 88.6%, #0002 88.8%, #fff5 89.1%, transparent 89.5%);
+}
+.page.right::after { background: linear-gradient(to right, #0005, transparent 7%),
+    linear-gradient(-62deg, transparent 91.6%, #0002 91.8%, #fff5 92.1%, transparent 92.5%); }
+.rings { position: absolute; top: 16px; bottom: 16px; left: 50%; width: 52px; margin-left: -26px; z-index: 30; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='36'%3E%3Ccircle cx='7' cy='19' r='5' fill='%23130f0d'/%3E%3Ccircle cx='45' cy='19' r='5' fill='%23130f0d'/%3E%3Cpath d='M7 18C9 5 43 5 45 18' fill='none' stroke='%23110f0f' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M9 14C14 6 38 6 43 14' fill='none' stroke='%23a5a09b' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M7 23C9 11 43 11 45 23' fill='none' stroke='%231d1a1a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-y center / 52px 36px; }
+.leaf { position: absolute; top: 0; bottom: 0; width: 50%; left: 50%; transform-style: preserve-3d; transform-origin: left center; z-index: 20; pointer-events: none; }
+.leaf > .page { position: absolute; inset: 0; backface-visibility: hidden; }
+.leaf > .back { transform: rotateY(180deg); }
+.under { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 10; pointer-events: none; }
+
+/* ---- type ---- */
+.words { font: 400 clamp(34px, 3.5vw, 50px)/1 var(--type); margin: 0; letter-spacing: .05em; display: flex; flex-wrap: wrap; gap: 0 .42em; }
+.words span { display: inline-block; }
+.words span:nth-child(2) { transform: translateY(13px); }
+.words span:nth-child(3) { transform: translateY(2px); }
+.hand { font: 400 32px/.92 var(--hand); }
+h3 { font: 700 17px/1.3 var(--ui); margin: 0 0 8px; }
+p { margin: 0; }
+.small { font-size: 14px; color: var(--soft); }
+.path { font: 15px/1.4 Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+
+/* ---- paper bits ---- */
+.torn { position: relative; filter: drop-shadow(0 3px 3px #0005); }
+.torn > i { position: absolute; inset: 0; background: var(--fringe); clip-path: var(--c1); }
+.torn > i::after { content: ""; position: absolute; inset: 0; background: var(--scrap); clip-path: var(--c2); }
+.torn > div { position: relative; padding: 14px 24px 13px; }
+.tape { position: absolute; width: 92px; height: 27px; opacity: .9; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle, #fff9 0 2.2px, transparent 2.7px) 0 0 / 13px 13px, var(--tape-green);
+  clip-path: polygon(0 0,3% 18%,0 34%,3% 52%,0 70%,3% 86%,0 100%,100% 100%,97% 84%,100% 66%,97% 50%,100% 32%,97% 14%,100% 0); }
+.tape.plum { background: repeating-linear-gradient(90deg, #fff4 0 3px, transparent 3px 11px), var(--tape-plum); }
+.tape.mustard { background: linear-gradient(#fff3 50%, transparent 0) 0 0 / 12px 12px, linear-gradient(90deg, #fff3 50%, transparent 0) 0 0 / 12px 12px, var(--tape-mustard); }
+.card { position: relative; background: var(--card); border: 1px solid var(--card-line); border-radius: 3px; padding: 18px 20px; box-shadow: 0 3px 7px #0003; }
+.art { position: absolute; pointer-events: none; }
+.art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.black { background: var(--black-paper); color: var(--chalk); padding: 14px; box-shadow: 0 3px 6px #0006; }
+
+/* ---- prints ---- */
+.print { position: absolute; background: var(--frame); padding: 4.5% 4.5% 0; padding: 8px 8px 0; box-shadow: 0 4px 9px #0006, 0 0 1px #0008; transform: rotate(var(--r, 0deg)); transition: transform .2s; color: #26221f; }
+.print img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; box-shadow: inset 0 0 3px #000; }
+.print figcaption { height: 34px; font: 31px/34px var(--hand); text-align: center; white-space: nowrap; overflow: hidden; }
+.print:hover { transform: rotate(0) scale(1.05); z-index: 9; }
+figure { margin: 0; }
+.pile, .album { position: relative; }
+.album .print, .slot { width: var(--w, 40%); }
+
+/* ---- controls: plain on purpose ---- */
+.btn { border: 1px solid var(--field); background: var(--card); border-radius: 6px; padding: 9px 16px; font-weight: 700; }
+.btn:hover { border-color: var(--ink); }
+.btn.main { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.btn.main:hover { background: var(--green-hover); }
+.btn.big { padding: 12px 22px; font-size: 17px; }
+.btn.danger { color: var(--red); border-color: var(--red); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.seg { display: inline-flex; border: 1px solid var(--field); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 8px 16px; }
+.seg button[aria-pressed="true"] { background: var(--green); color: var(--on-green); font-weight: 700; }
+.field { display: block; } .field > span { display: block; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+input[type=text] { width: 100%; background: var(--page); border: 1px solid var(--field); border-radius: 5px; padding: 8px 10px; }
+.check { display: flex; gap: 9px; align-items: center; padding: 4px 0; }
+.check input, .choice input { accent-color: var(--green); width: 18px; height: 18px; flex: none; margin: 0; }
+.check b { margin-left: auto; font-weight: 400; color: var(--soft); font-size: 14px; }
+.choice { display: flex; gap: 11px; padding: 8px 10px; border-radius: 5px; align-items: center; }
+.choice:hover { background: #8882; } .choice:has(:checked) { background: #4d807630; }
+.choice span { display: block; line-height: 1.3; }
+.stack > * + * { margin-top: 14px; }
+
+/* ---- per screen ---- */
+.tree { position: relative; margin-top: 26px; }
+.tag { position: relative; width: fit-content; max-width: 88%; background: #cda873; color: #2a1d10; padding: 14px 24px 12px 42px; font: 400 clamp(19px, 2vw, 27px)/1.2 var(--type); box-shadow: 0 3px 6px #0005; clip-path: polygon(18px 0,100% 0,100% 100%,18px 100%,0 66%,0 34%); overflow-wrap: anywhere; }
+.tag::before { content: ""; position: absolute; left: 15px; top: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--page); box-shadow: inset 0 1px 2px #0009; }
+.tag + .tag { margin-top: 13px; } .tag:nth-child(2) { margin-left: 8%; } .tag:nth-child(3) { margin-left: 16%; } .tag:nth-child(4) { margin-left: 24%; } .tag:nth-child(n+5) { margin-left: 30%; }
+.tag:nth-child(odd) { rotate: -.7deg; } .tag:nth-child(even) { rotate: .6deg; }
+.facts { list-style: none; margin: 0; padding: 0; } .facts li { display: flex; gap: 12px; padding: 7px 0; border-top: 1px solid var(--card-line); } .facts li:first-child { border: 0; }
+.facts b { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; } .facts button { margin-left: auto; background: none; border: 0; text-decoration: underline; padding: 0 4px; color: var(--green); }
+.months { display: flex; gap: 4px; } .months button { border: 0; border-bottom: 3px solid transparent; background: none; padding: 5px 9px; } .months button[aria-pressed="true"] { border-color: var(--green); font-weight: 700; }
+.bar { height: 26px; background: #0002; border: 1px solid var(--field); border-radius: 3px; overflow: hidden; } .bar div { height: 100%; width: 0; background: radial-gradient(circle, #fff9 0 2.2px, transparent 2.7px) 0 0 / 13px 13px, var(--tape-green); }
+.slot { position: absolute; aspect-ratio: .84; border: 2px dashed var(--field); opacity: .55; transform: rotate(var(--r)); }
+.stamp { position: absolute; border: 5px solid var(--stamp); color: var(--stamp); font: 400 clamp(25px, 2.7vw, 37px)/1.05 var(--type); padding: 15px 18px 8px; text-align: center; rotate: -11deg; z-index: 8; background: color-mix(in srgb, var(--page) 82%, transparent); outline: 2px solid var(--stamp); outline-offset: -12px; border-radius: 5px; padding: 24px 28px 16px; letter-spacing: .04em; }
+.stamp small { display: block; font-size: 15px; margin-top: 6px; }
+.run + .run { margin-top: 20px; } .run .strip { display: flex; margin: 0 0 10px; } .strip img { width: 58px; height: 58px; border: 4px solid var(--frame); box-shadow: 0 2px 4px #0006; margin-right: -9px; } .strip img:nth-child(even) { rotate: 4deg; } .strip img:nth-child(odd) { rotate: -3deg; }
+.toast { position: fixed; bottom: 22px; left: 50%; translate: -50% 0; background: #16110e; color: #fff; padding: 12px 20px; border-radius: 6px; z-index: 99; box-shadow: 0 5px 18px #000a; max-width: 90vw; }
+.flying { position: fixed !important; z-index: 80; margin: 0; }
+.cal { font: 13px/1.5 var(--type); color: #302820; background: #d9c9a4; padding: 12px 14px 8px; box-shadow: 0 2px 5px #0005; }
+.cal b { display: block; text-align: center; font-weight: 400; font-size: 17px; } .cal table { border-spacing: 0; width: 100%; } .cal td { text-align: center; padding: 0 3px; } .cal .on { background: #a3312b2e; box-shadow: 0 0 0 1.5px #a3312b; border-radius: 50%; }
+
+@media (max-width: 900px) {
+  body { padding: 12px 10px 30px; }
+  .book { grid-template-columns: 1fr; min-height: 0; } .rings { display: none; }
+  .page, .page.right { padding: 28px 20px; border-radius: 6px; }
+  .tabs { padding: 0 8px; gap: 7px; overflow-x: auto; } .tabs button { padding-inline: 12px; }
+  .wide { display: none; } .tabs { scrollbar-width: none; }
+}
+@media (max-width: 560px) { .desk-bar { flex-wrap: wrap; } .desk-bar h1 { width: 100%; } }
+</style>
+</head>
+<body>
+<header class="desk-bar">
+  <h1>Project Time Capsule</h1>
+  <button id="motion" aria-pressed="true">Movement: on</button>
+</header>
+<main class="book-wrap">
+  <nav class="tabs" aria-label="Pages" id="tabs"></nav>
+  <div class="book" id="book">
+    <section class="page left" id="L"></section>
+    <section class="page right" id="R"></section>
+    <div class="rings"></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ===== Sample photos, painted by code so no real ones are used ===== */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const R = (a, b) => a + rnd() * (b - a);
+function photo(paint, s) {
+  seed = s; const c = document.createElement('canvas'), n = 380; c.width = c.height = n;
+  const g = c.getContext('2d'); paint(g, n);
+  const v = g.createRadialGradient(n/2, n/2, n*.3, n/2, n/2, n*.75); v.addColorStop(0, '#0000'); v.addColorStop(1, '#1a0c0a99');
+  g.fillStyle = v; g.fillRect(0, 0, n, n); g.fillStyle = '#ffb27a14'; g.fillRect(0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n); for (let i = 0; i < d.data.length; i += 4) { const k = R(-13, 13); for (let j = 0; j < 3; j++) d.data[i+j] = 16 + d.data[i+j] * .92 + k; }
+  g.putImageData(d, 0, 0); return c.toDataURL('image/jpeg', .86);
+}
+const sky = (g, n, ...cs) => { const l = g.createLinearGradient(0, 0, 0, n); cs.forEach((c, i) => l.addColorStop(i / (cs.length - 1), c)); g.fillStyle = l; g.fillRect(0, 0, n, n); };
+const glow = (g, x, y, r, c) => { const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, c); l.addColorStop(1, '#0000'); g.fillStyle = l; g.fillRect(x-r, y-r, r*2, r*2); };
+const person = (g, x, y, h, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y - h*.88, h*.085, 0, 7); g.fill(); g.beginPath(); g.moveTo(x-h*.1, y-h*.76); g.quadraticCurveTo(x, y-h*.82, x+h*.1, y-h*.76); g.lineTo(x+h*.12, y-h*.4); g.lineTo(x+h*.08, y); g.lineTo(x+h*.015, y); g.lineTo(x, y-h*.36); g.lineTo(x-h*.03, y); g.lineTo(x-h*.09, y); g.lineTo(x-h*.11, y-h*.4); g.fill(); };
+const scenes = {
+  sea(g, n) { sky(g, n, '#4a5b7c', '#c98a7a', '#f6b66b', '#e9945a'); glow(g, n*.62, n*.55, 170, '#fff0c0ee'); g.fillStyle = '#fff3d0'; g.beginPath(); g.arc(n*.62, n*.53, 20, 0, 7); g.fill();
+    g.fillStyle = '#53506d'; g.fillRect(0, n*.6, n, n*.24); for (let i = 0; i < 150; i++) { g.fillStyle = `rgba(255,205,140,${R(.1,.6)})`; const y = R(n*.605, n*.83); g.fillRect(n*.62 + R(-1,1)*(18+(y-n*.6)*1.1), y, R(5,30), 1.6); }
+    g.fillStyle = '#4b352f'; g.beginPath(); g.moveTo(0, n*.86); g.quadraticCurveTo(n*.5, n*.78, n, n*.84); g.lineTo(n, n); g.lineTo(0, n); g.fill(); person(g, n*.3, n*.9, 120, '#1c1518'); person(g, n*.4, n*.89, 108, '#1c1518'); },
+  pines(g, n) { sky(g, n, '#a9b9bb', '#e2d9c4', '#d9c6a4'); [['#93a5a4', .42], ['#6d8583', .54], ['#46625e', .66], ['#22403b', .8]].forEach(([c, y], k) => { g.fillStyle = c; const h = 22 + k*22; for (let x = -20; x < n+20; x += 8 + k*7) { const b = n*y + Math.sin(x/60 + k*2)*20, t = b - R(.6, 1.2)*h; for (let q = 0; q < 4; q++) { const w = (4 + q*3.2) * (1 + k*.45), yy = t + (b-t)*q/4; g.beginPath(); g.moveTo(x, yy - h*.12); g.lineTo(x+w, yy + h*.3); g.lineTo(x-w, yy + h*.3); g.fill(); } g.fillRect(x-20, b-3, 44, n); } g.fillStyle = '#e8e0ce28'; g.fillRect(0, n*y, n, n); }); },
+  lights(g, n) { sky(g, n, '#170f1c', '#3a1e22', '#1b1114'); for (let i = 0; i < 60; i++) glow(g, R(0,n), R(0,n*.75), R(12,36), ['#ffbf6a99','#ff8f4a77','#ffe2a088'][i%3]); for (let k = 0; k < 3; k++) for (let i = 0; i < 12; i++) { const x = i*35, y = 40 + k*52 + Math.sin(i/11*3.14)*34; glow(g, x, y, 24, '#ffd58acc'); g.fillStyle = '#fff4d2'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } [[.24,175],[.42,195],[.6,182],[.78,170]].forEach(([x, h]) => person(g, n*x, n*1.12, h, '#0e090c')); },
+  city(g, n) { sky(g, n, '#33466b', '#8d7794', '#eba878'); for (let k = 0; k < 2; k++) for (let x = -10; x < n;) { const w = R(34,64), h = R(90,190) + k*-34; g.fillStyle = k ? '#1f2031' : '#4d4a67'; g.fillRect(x, n*.88-h, w, n); for (let y = n*.88-h+10; y < n*.86; y += 13) for (let q = x+7; q < x+w-7; q += 11) if (rnd() > .55) { g.fillStyle = `rgba(255,214,140,${R(.4,1)})`; g.fillRect(q, y, 5, 7); } x += w + 3; } g.fillStyle = '#15131d'; g.fillRect(0, n*.87, n, n); for (let i = 0; i < 16; i++) glow(g, R(0,n), R(n*.88,n*.96), 20, i%2 ? '#ff5e4a99' : '#ffe0a099'); },
+  road(g, n) { sky(g, n, '#5d7c93', '#dfae8c', '#f3cf94'); g.fillStyle = '#3f4a3a'; g.fillRect(0, n*.66, n, n); g.fillStyle = '#4b4547'; g.beginPath(); g.moveTo(n*.47, n*.66); g.lineTo(n*.53, n*.66); g.lineTo(n*.95, n); g.lineTo(n*.05, n); g.fill(); g.fillStyle = '#efd9a0'; [[.69,3,6],[.74,4,11],[.82,7,18],[.93,10,26]].forEach(([y,w,h]) => g.fillRect(n*.5-w/2, n*y, w, h)); g.strokeStyle = g.fillStyle = '#1d1a1f'; const p = [[-.02,.02,1.15],[.2,.2,.86],[.33,.36,.74],[.4,.46,.7]]; p.forEach(([x,t,b], i) => { g.lineWidth = 7-i*1.6; g.beginPath(); g.moveTo(n*x+20, n*t); g.lineTo(n*x+20, n*b); g.moveTo(n*x-6+i*5, n*t+16); g.lineTo(n*x+46-i*5, n*t+16); g.stroke(); }); g.lineWidth = 1.4; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(n*-.02+k*22, n*.06); p.slice(1).forEach(([x,t], i) => g.quadraticCurveTo(n*(x-.07)+k*14, n*t-4, n*x+8+k*9, n*t+16)); g.stroke(); } },
+  gig(g, n) { sky(g, n, '#180f2b', '#4b2246', '#1b0c1c'); for (let i = 0; i < 7; i++) { g.fillStyle = ['#ff8a6a38','#8ec5ff38','#ffd98a33'][i%3]; g.beginPath(); const x = 30+i*54; g.moveTo(x, 0); g.lineTo(x+R(-150,10), n*.8); g.lineTo(x+R(40,150), n*.8); g.fill(); glow(g, x, 4, 40, '#fff6'); } glow(g, n/2, n*.62, 130, '#ffb27a88'); person(g, n*.5, n*.76, 100, '#120a14'); g.fillStyle = '#08050a'; for (let x = 0; x < n; x += 27) { const y = n*.85 + R(-14,14); g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); g.fillRect(x-25, y+12, 50, 90); if (rnd() > .5) { g.lineWidth = 8; g.strokeStyle = '#08050a'; g.beginPath(); g.moveTo(x+14, y+14); g.lineTo(x+R(4,24), y-R(45,72)); g.stroke(); } } },
+  room(g, n) { sky(g, n, '#b98c6c', '#a77459', '#7d5141'); g.fillStyle = '#ffd99ab8'; g.save(); g.transform(1, .2, -.25, 1, 0, 0); [[130,40],[215,40],[130,135],[215,135]].forEach(([x,y]) => g.fillRect(x, y, 76, 86)); g.restore(); g.strokeStyle = g.fillStyle = '#3e2d25'; for (let i = 0; i < 12; i++) { const a = -2.7 + i*.2, x = 95, y = 285, X = x + Math.cos(a)*R(80,130), Y = y + Math.sin(a)*R(80,150); g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x, Y, X, Y); g.stroke(); g.beginPath(); g.ellipse(X, Y, 25, 10, a, 0, 7); g.fill(); } g.fillStyle = '#d8c6ac'; g.beginPath(); g.moveTo(62, 278); g.lineTo(130, 278); g.lineTo(120, 345); g.lineTo(72, 345); g.fill(); g.fillStyle = '#4a3028'; g.fillRect(0, 340, n, 60); },
+  field(g, n) { sky(g, n, '#89aebc', '#dfe0c2', '#e6cf8e'); for (let i = 0; i < 9; i++) { const y = n*(.48+i*.066); g.fillStyle = `hsl(${76-i*3} ${32+i*2}% ${52-i*4}%)`; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(n*.3, y-26+i*3, n*.6, y+30, n, y-8); g.lineTo(n, n); g.lineTo(0, n); g.fill(); g.strokeStyle = '#f4ecc066'; g.lineWidth = 2; g.stroke(); } person(g, n*.7, n*.78, 74, '#372a2a'); }
+};
+const P = Object.fromEntries(Object.entries(scenes).map(([k, f], i) => [k, photo(f, 31 + i*97)]));
+
+/* ===== Hand-made art ===== */
+const spiral = (() => { let d = 'M50 50'; for (let a = 0; a < 25; a += .3) d += `L${(50+Math.cos(a)*(a*1.8)).toFixed(1)} ${(50+Math.sin(a)*(a*1.7+Math.sin(a*2))).toFixed(1)}`; return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${d}"/></svg>`; })();
+const arrow = `<svg viewBox="0 0 90 50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c22 28 48 30 78 20M68 20l15 11-13 15"/></svg>`;
+const star = `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M20 4l4 11 12 1-9 8 4 12-11-7-11 7 3-12-9-8 12-1z"/></svg>`;
+const moth = `<svg viewBox="0 0 200 150"><g id="w"><path d="M97 62C80 22 40 6 8 14c0 26 14 52 44 60 20 5 36 0 45-6z" fill="var(--moth)" stroke="var(--moth-dark)" stroke-width="4" stroke-linejoin="round"/><path d="M96 70c-22 2-46 12-52 36-2 18 10 30 24 26 18-6 28-34 30-58z" fill="var(--moth)" stroke="var(--moth-dark)" stroke-width="4" stroke-linejoin="round"/><path d="M92 60C70 44 40 26 14 20M92 64C66 58 42 48 20 40M93 67C72 70 50 66 34 60M92 76C76 92 62 108 58 126M90 74C72 82 54 96 48 110" fill="none" stroke="var(--moth-dark)" stroke-width="2.4"/><circle cx="46" cy="38" r="9" fill="var(--moth-dark)"/><circle cx="46" cy="38" r="4" fill="#e7d9b0"/><circle cx="66" cy="106" r="7" fill="var(--moth-dark)"/><circle cx="66" cy="106" r="3" fill="#b4574a"/><path d="M12 18c4 20 14 40 34 50" stroke="#e7d9b0" stroke-width="3" stroke-dasharray="2 7" fill="none"/></g><g transform="matrix(-1 0 0 1 200 0)">__W__</g><path d="M100 50c7 10 7 50 0 68-7-18-7-58 0-68z" fill="var(--moth-dark)"/><path d="M98 52C92 36 84 28 74 26M102 52c6-16 14-24 24-26" fill="none" stroke="var(--moth-dark)" stroke-width="2.4" stroke-linecap="round"/></svg>`.replace(/<g id="w">([\s\S]*?)<\/g>([\s\S]*)__W__/, (_, w, m) => `<g>${w}</g>${m}${w}`);
+const fern = (() => { let s = ''; for (let i = 0; i < 17; i++) { const t = i/17, y = 280 - t*262, x = 60 + Math.sin(t*2.2)*18, l = 46*(1-t*.82)*(i ? 1 : .6); for (const k of [-1, 1]) s += `<path d="M${x} ${y}q${k*l*.5} ${-l*.55} ${k*l} ${-l*.42}q${-k*l*.35} ${l*.42} ${-k*l} ${l*.42}z"/>`; } return `<svg viewBox="0 0 130 310" fill="var(--leaf)"><path d="M60 306C58 200 88 120 74 16" fill="none" stroke="var(--leaf)" stroke-width="3.4"/>${s}</svg>`; })();
+const cams = `<svg viewBox="0 0 220 270" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-7 100 60)"><path d="M42 36l14-22h88l14 22v14H42zM34 50h132l10 58H24zM22 108h156v14H22z"/><circle cx="100" cy="74" r="25"/><circle cx="100" cy="74" r="16"/><circle cx="100" cy="74" r="6"/><path d="M62 20h22v12H62zM118 20h18v12h-18zM40 60h18v10H40zM44 115h112"/><circle cx="150" cy="66" r="6"/></g><g transform="translate(18 146) rotate(5 90 50)"><path d="M10 22h150v78H10zM10 42h150M10 82h150M26 22v-9h30v9M112 22v-7h24v7M66 22l6-14h26l6 14"/><circle cx="85" cy="62" r="33"/><circle cx="85" cy="62" r="24"/><circle cx="85" cy="62" r="12"/><path d="M76 54c4-5 10-6 14-3M132 30h16"/></g></svg>`;
+const tape = (s, c = '') => `<span class="tape ${c}" style="${s}"></span>`;
+const art = (svg, s, c = '') => `<div class="art ${c}" aria-hidden="true" style="${s}">${svg}</div>`;
+const jag = (inset) => { const p = [], j = () => inset + Math.random()*2.6; for (let i = 0; i <= 26; i++) p.push([i/26*100, j()*1.6]); for (let i = 1; i < 9; i++) p.push([100 - j()*.55, i/9*100]); for (let i = 26; i >= 0; i--) p.push([i/26*100, 100 - j()*1.6]); for (let i = 8; i > 0; i--) p.push([j()*.55, i/9*100]); return `polygon(${p.map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`)})`; };
+const torn = (html, s = '', c = '') => `<div class="torn ${c}" style="${s};--c1:${jag(0)};--c2:${jag(1.5)}"><i></i><div>${html}</div></div>`;
+const print = (k, s, cap = '', t = '') => `<figure class="print" data-k="${k}" style="${s}">${t}<img src="${P[k]}" alt="Sample photo"><figcaption>${cap}</figcaption></figure>`;
+const words = (...w) => `<h2 class="words">${w.map(x => `<span>${x}</span>`).join('')}</h2>`;
+const pile = (w = 34) => [['room',2,34,-13],['city',50,2,9],['field',26,0,-6],['gig',62,34,14],['road',0,4,-17],['pines',36,38,5],['lights',14,46,11],['sea',52,50,-9]].map(([k, x, y, r]) => print(k, `width:${w}%;left:${x}%;top:${y}%;--r:${r}deg`)).join('');
+const calendar = (() => { let r = '', d = -2; for (let w = 0; w < 5; w++) { r += '<tr>'; for (let i = 0; i < 7; i++, d++) r += `<td${d > 13 && d < 17 ? ' class="on"' : ''}>${d > 0 && d < 32 ? d : ''}</td>`; r += '</tr>'; } return `<div class="cal"><b>October 2025</b><table><tr><td>S<td>M<td>T<td>W<td>T<td>F<td>S</tr>${r}</table></div>`; })();
+
+/* ===== State ===== */
+const S = { page: 0, src: 'folder', preset: 'month', photos: 'Photos', videos: 'Videos', custom: '{year}/{date} {event}/{type}', event: '', mode: 'Copy', month: 'Oct', done: false, choice: '' };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const presets = { month: ['Year and month', '2025 / 2025-10 October'], day: ['By day', '2025 / 2025-10-14'], flat: ['Month only', '2025-10'], mine: ['Month number first', '2025 / 10-00-2025 (Oct. 2025)'], custom: ['Make your own', 'Pick the pieces and date format'] };
+function folders() {
+  const ev = S.event.trim(), tail = S.photos.trim();
+  if (S.preset === 'custom') { const v = { year: '2025', month: '10', month_name: 'October', month_short: 'Oct.', day: '14', date: '2025-10-14', type: tail, event: ev, camera: 'Sony ZV-E10' };
+    return S.custom.split('/').map(p => p.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m).replace(/\s+/g, ' ').trim()).filter(Boolean); }
+  const base = { month: ['2025', '2025-10 October'], day: ['2025', '2025-10-14'], flat: ['2025-10'], mine: ['2025', '10-00-2025 (Oct. 2025)'] }[S.preset];
+  return [...base, ev, tail].filter(Boolean);
+}
+const tags = () => folders().map(f => `<div class="tag">${esc(f)}</div>`).join('');
+const months = { Sep: ['September', 214, ['field','road','room','city']], Oct: ['October', 412, ['pines','sea','lights','road']], Nov: ['November', 187, ['gig','city','room','field']], Dec: ['December', 368, ['lights','gig','sea','pines']] };
+const spots = [[4,2,-5],[54,5,4],[1,51,3],[52,53,-4]];
+const tp = [tape('left:26%;top:-14px;rotate:-5deg'), tape('right:-22px;top:-5px;rotate:38deg', 'plum'), tape('left:-26px;top:-2px;rotate:-40deg', 'mustard'), tape('left:28%;top:-14px;rotate:4deg')];
+const album = (ks, cap) => ks.map((k, i) => print(k, `left:${spots[i][0]}%;top:${spots[i][1]}%;--r:${spots[i][2]}deg`, cap[i] || '', tp[i])).join('');
+
+/* ===== Pages ===== */
+const pages = [
+ { tab: 'Loose photos', html: () => [`
+    ${words('loose', 'photos')}
+    <div class="pile" style="height:470px;margin-top:34px">${pile()}</div>
+    ${torn(`<p class="hand">six years of these,<br>all in one folder...</p>`, 'width:fit-content;margin:16px 0 0 5%;rotate:-2deg')}
+    ${art(spiral, 'width:74px;right:58px;bottom:42px;rotate:20deg')}
+    ${art(star, 'width:30px;right:150px;bottom:104px;rotate:12deg', 'wide')}`, `
+    <div class="stack" style="max-width:430px;position:relative;z-index:2">
+      <div class="card">${tape('left:-30px;top:-9px;rotate:-24deg')}
+        <h3>Where are the photos?</h3>
+        <div class="seg"><button data-src="folder" aria-pressed="${S.src === 'folder'}">A folder</button><button data-src="phone" aria-pressed="${S.src === 'phone'}">Android phone</button></div>
+        ${S.src === 'folder' ? `<div class="row between" style="margin-top:12px"><span class="path">E:\\Old phone photos</span><button class="btn" data-say="This would open a folder picker.">Change</button></div>
+          <p class="small">1,204 photos and videos, 2019 to 2025</p>`
+        : `<p style="margin:12px 0 4px"><b>Phone connected.</b> Choose albums:</p>
+          <label class="check"><input type="checkbox" checked>Camera<b>842</b></label><label class="check"><input type="checkbox" checked>Messenger<b>196</b></label><label class="check"><input type="checkbox">Screenshots<b>331</b></label>`}
+      </div>
+      <div class="card"><h3>Where should the album go?</h3>
+        <div class="row between"><span class="path">F:\\Memories</span><button class="btn" data-say="This would open a folder picker.">Change</button></div>
+        <p class="small">382 GB free</p></div>
+      <div class="card"><h3>What to include</h3>
+        <div class="row" style="gap:4px 22px"><label class="check"><input type="checkbox" checked>Photos</label><label class="check"><input type="checkbox" checked>Videos</label><label class="check"><input type="checkbox" checked>All dates</label></div></div>
+      <button class="btn main big" data-go="1">Name the folders</button>
+    </div>
+    ${art(`<div class="black">${cams}</div>`, 'width:185px;right:-24px;bottom:-26px;rotate:4deg', 'wide')}
+    ${art(moth, 'width:118px;right:18px;bottom:224px;rotate:-19deg;filter:drop-shadow(0 5px 4px #0006)', 'wide')}`] },
+
+ { tab: 'Folder names', html: () => [`
+    ${words('what', 'goes', 'where')}
+    <p class="hand" style="margin-top:32px">a photo from October 14 goes in:</p>
+    <div class="tree" id="tree" aria-live="polite">${tags()}</div>
+    ${art(calendar, 'width:206px;left:44px;bottom:36px;rotate:-5deg')}
+    ${art(tape('position:static;display:block', 'plum'), 'left:92px;bottom:186px;rotate:-9deg')}
+    ${art(fern, 'width:112px;right:62px;bottom:20px;rotate:14deg;filter:drop-shadow(0 3px 2px #0005)')}
+    ${art(tape('position:static;display:block'), 'right:66px;bottom:84px;rotate:-16deg')}`, `
+    <div class="card" style="z-index:2">${tape('right:-26px;top:-8px;rotate:26deg', 'mustard')}
+      <h3>Folder style</h3>
+      ${Object.entries(presets).map(([k, [n, e]]) => `<label class="choice"><input type="radio" name="p" value="${k}" ${S.preset === k ? 'checked' : ''}><span>${n}<br><span class="small">${e}</span></span></label>`).join('')}
+      <div id="custom" ${S.preset === 'custom' ? '' : 'hidden'} style="margin:8px 0 0">
+        <label class="field"><span>Your folder style</span><input type="text" id="tpl" class="path" value="${esc(S.custom)}"></label>
+        <div class="row" style="gap:6px;margin-top:8px">${['year','month','month_name','day','date','event','camera','type'].map(t => `<button class="btn" style="padding:3px 9px;font-weight:400;font-size:14px" data-token="{${t}}">${t.replace('_', ' ')}</button>`).join('')}</div>
+        <p class="small" style="margin-top:6px">Use / to start a folder inside another.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px;z-index:2"><div class="row" style="flex-wrap:nowrap">
+      <label class="field" style="flex:1"><span>Photos folder</span><input type="text" id="ph" value="${esc(S.photos)}"></label>
+      <label class="field" style="flex:1"><span>Videos folder</span><input type="text" id="vi" value="${esc(S.videos)}"></label></div>
+      <label class="check" style="margin-top:8px"><input type="checkbox">Put screenshots in their own folder</label></div>
+    <button class="btn main big" style="margin-top:16px" data-go="2">Check the plan</button>
+    ${art(star, 'width:34px;right:60px;bottom:44px;rotate:-12deg', 'wide')}`] },
+
+ { tab: 'Check the plan', html: () => { const [name, count, ks] = months[S.month], ev = S.month === 'Oct' ? S.event.trim() : ''; return [`
+    ${words('before')}
+    <div class="pile" style="height:330px;margin-top:10px">${pile(27)}</div>
+    <div class="card" style="margin-top:22px">${tape('left:38%;top:-15px;rotate:-2deg', 'plum')}
+      <ul class="facts"><li><b>1,181</b>will be copied</li><li><b>17</b>exact duplicates, skipped<button data-say="This would show duplicates side by side.">Review</button></li><li><b>6</b>have no clear date<button data-say="This would let you pick a date, or leave them out.">Check these</button></li><li><b>3</b>aren't photos or videos, left alone</li></ul></div>
+    <div class="row between" style="margin-top:16px"><div class="seg">${['Copy', 'Move'].map(m => `<button data-mode="${m}" aria-pressed="${S.mode === m}">${m}</button>`).join('')}</div>
+      <button class="btn main big" data-start>${S.mode} 1,181 files</button></div>
+    <p class="small" style="margin-top:8px">${S.mode === 'Copy' ? 'Originals stay where they are. You can remove them later.' : 'Each original is removed only after its copy is checked.'}</p>
+    ${art(arrow, 'width:96px;right:44px;top:34px;rotate:-8deg')}`, `
+    <div class="row between">${words('after')}<div class="months">${Object.keys(months).map(m => `<button data-month="${m}" aria-pressed="${S.month === m}">${m}</button>`).join('')}</div></div>
+    ${torn(`<p class="hand" style="font-size:42px" id="cap">${esc(ev || name + ' 2025')}</p>`, 'width:fit-content;max-width:85%;margin:12px 0 0 -8px;rotate:-1.5deg')}
+    <div class="album" style="height:476px;margin-top:16px;--w:34%">${album(ks, S.month === 'Oct' ? ['oct 14', 'oct 15', 'oct 16', 'oct 16'] : [])}</div>
+    <div class="row" style="position:relative;z-index:6">${S.month === 'Oct' ? `<label class="field" style="flex:1"><span>Name October 14 to 16</span><input type="text" id="ev" placeholder="Baguio trip" value="${esc(S.event)}"></label>` : `<p class="small">${count} photos and videos in ${name}</p>`}</div>
+    <p class="path small" id="where" style="margin-top:8px"></p>
+    ${art(moth, 'width:88px;left:44%;top:352px;rotate:24deg;filter:drop-shadow(0 4px 3px #0006);z-index:7')}`]; } },
+
+ { tab: 'Copying', html: () => [`
+    ${words('putting', 'them', 'in')}
+    <div class="pile" style="height:440px;margin-top:36px" id="from">${pile()}</div>
+    <div class="card" style="margin-top:26px"><div class="row between"><b id="num">0 of 1,181 copied and checked</b><span id="left" class="small">Ready</span></div>
+      <div class="bar" role="progressbar" aria-label="Copy progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barbox" style="margin:10px 0 12px"><div id="bar"></div></div>
+      <div class="row between"><span class="path small" id="file">Nothing copied yet</span><button class="btn" id="run">Start</button></div></div>`, `
+    ${torn(`<p class="hand" style="font-size:42px">${esc(S.event.trim() || 'October 2025')}</p>`, 'width:fit-content;max-width:85%;margin:0 0 0 -8px;rotate:-1.5deg')}
+    <div class="album" style="height:560px;margin-top:22px" id="to">${spots.map(([x, y, r], i) => `<div class="slot" data-i="${i}" style="left:${x}%;top:${y}%;--r:${r}deg"></div>`).join('')}</div>
+    ${art(spiral, 'width:70px;right:26px;bottom:30px')}
+    ${art(star, 'width:28px;left:60px;bottom:38px;rotate:14deg')}`] },
+
+ { tab: 'Finished', html: () => [`
+    ${words('all', 'in', 'here')}
+    <div class="album" style="height:540px;margin-top:36px">${album(['pines', 'sea', 'lights', 'road'], ['oct 14', 'oct 15', 'oct 16', 'oct 16'])}
+      <div class="stamp" style="left:20%;top:38%">COPIED &amp;<br>CHECKED<small>DEC 29 2026</small></div></div>
+    ${torn(`<p class="hand">1,181 memories, safe &amp; sound</p>`, 'width:fit-content;margin:8px 0 0 4%;rotate:1.4deg')}`, `
+    <div class="card" style="max-width:450px;margin-top:20px;z-index:2">
+      ${S.choice === '' ? `<h3 style="font-size:22px">Keep both copies?</h3><p>1,181 files were copied, and every copy matches its original. The originals are still in:</p><p class="path" style="margin:8px 0 16px">E:\\Old phone photos</p>
+        <div class="row"><button class="btn main big" data-choice="keep">Keep both</button><button class="btn big" data-choice="ask">Remove originals</button></div><p class="small" style="margin-top:12px">You can still remove them later from History. That would free 12.4 GB.</p>`
+      : S.choice === 'ask' ? `<h3 style="font-size:22px">Remove 1,181 originals?</h3><p>Every copy is checked again first. If a copy is missing or different, its original stays.</p><p style="margin:10px 0 16px">Originals go to the Recycle Bin.</p>
+        <div class="row"><button class="btn danger big" data-choice="gone">Remove originals</button><button class="btn big" data-choice="">Go back</button></div>`
+      : S.choice === 'gone' ? `<h3 style="font-size:22px">Originals removed</h3><p>All 1,181 copies matched, so the originals are in the Recycle Bin.</p><button class="btn" style="margin-top:14px" data-choice="">Put them back</button>`
+      : `<h3 style="font-size:22px">Both copies kept</h3><p>When you're ready, remove the originals from History.</p>`}
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-say="This would open F:\\Memories.">Open the album folder</button><button class="btn" data-go="5">See History</button></div>
+    ${art(`<div class="black">${cams}</div>`, 'width:216px;right:34px;bottom:34px;rotate:5deg', 'wide')}
+    ${art(tape('position:static;display:block'), 'right:96px;bottom:284px;rotate:-4deg', 'wide')}
+    ${art(fern, 'width:104px;left:74px;bottom:18px;rotate:-13deg;filter:drop-shadow(0 3px 2px #0005)', 'wide')}
+    ${art(moth, 'width:116px;left:176px;bottom:206px;rotate:16deg;filter:drop-shadow(0 5px 4px #0006)', 'wide')}`] },
+
+ { tab: 'History', html: () => { const run = (d, t, ks, gb, r, c = '') => `<div class="card run" style="rotate:${r}deg">${tape('left:-26px;top:-8px;rotate:-26deg', c)}<div class="strip">${ks.map(k => `<img src="${P[k]}" alt="">`).join('')}</div><h3>${d}</h3><p class="small">${t}</p><div class="row" style="margin-top:12px">${gb ? `<button class="btn" data-say="Every copy would be checked again, then the originals go to the Recycle Bin.">Remove originals (${gb})</button>` : `<span class="small">Originals already removed</span>`}<button class="btn" data-say="Undo would put everything back how it was before this run.">Undo</button></div></div>`; return [`
+    ${words('looking', 'back')}<div style="margin-top:40px">
+    ${run('December 29, 2026', '1,181 files copied from Old phone photos', ['pines', 'sea', 'lights', 'road', 'gig'], '12.4 GB', -.6)}
+    ${run('November 8, 2026', '324 files copied from an Android phone', ['city', 'room', 'field'], '3.1 GB', .5, 'plum')}</div>
+    ${art(spiral, 'width:80px;right:64px;bottom:34px')}`, `
+    <div style="margin-top:86px">${run('September 28, 2026', '96 files moved from Camera Roll', ['room', 'gig', 'city', 'pines'], '', .5, 'mustard')}</div>
+    ${torn(`<p class="hand">more pages to fill...</p>`, 'width:fit-content;margin:52px 0 0 12%;rotate:-3deg')}
+    ${art(moth, 'width:170px;right:60px;bottom:74px;rotate:-14deg;filter:drop-shadow(0 6px 5px #0006)')}
+    ${art(fern, 'width:112px;left:76px;bottom:18px;rotate:10deg;filter:drop-shadow(0 3px 2px #0005)')}`]; } }
+];
+
+/* ===== Behaviour ===== */
+const $ = s => document.querySelector(s), L = $('#L'), Rt = $('#R'), book = $('#book');
+let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches, turning = false, timer = null, toastTimer;
+const say = t => { $('#toast').textContent = t; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').hidden = true, 3200); };
+const where = () => { const w = $('#where'); if (w) w.textContent = S.month === 'Oct' ? 'F:\\Memories\\' + folders().join('\\') : ''; };
+function draw() {
+  [L.innerHTML, Rt.innerHTML] = pages[S.page].html(); where();
+  $('#tabs').innerHTML = pages.map((p, i) => `<button data-go="${i}" ${i === S.page ? 'aria-current="page"' : ''}>${p.tab}</button>`).join('');
+}
+const copyOf = (el, cls) => { const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.querySelectorAll('[name]').forEach(x => x.removeAttribute('name')); c.classList.add(...cls.split(' ')); c.inert = true; return c; };
+async function go(i) {
+  if (turning || i === S.page) return; clearInterval(timer); timer = null;
+  const fwd = i > S.page, flat = innerWidth <= 900, oldL = copyOf(L, 'x'), oldR = copyOf(Rt, 'x'); S.page = i; S.choice = i === 4 ? S.choice : ''; draw(); $('#tabs [aria-current]').focus({ preventScroll: true });
+  if (!moving) return;
+  if (flat) { book.animate([{ opacity: .3 }, { opacity: 1 }], 220); return; }
+  turning = true;
+  const leaf = document.createElement('div'), under = fwd ? oldL : oldR; leaf.className = 'leaf';
+  const front = fwd ? oldR : copyOf(Rt, 'x'), back = fwd ? copyOf(L, 'x') : oldL; back.classList.add('back'); leaf.append(front, back);
+  under.classList.add('under'); under.style.left = fwd ? '0' : '50%'; book.append(under, leaf);
+  await leaf.animate([{ transform: `rotateY(${fwd ? 0 : -180}deg)` }, { transform: `rotateY(${fwd ? -180 : 0}deg)` }], { duration: 760, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' }).finished;
+  leaf.remove(); under.remove(); turning = false;
+  if (i === 4) stamp();
+}
+function stamp() { const s = $('.stamp'); if (s && moving) s.animate([{ transform: 'scale(1.7)', opacity: 0 }, { transform: 'scale(.97)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' }); }
+function copyRun() {
+  const keys = ['pines', 'sea', 'lights', 'road'], names = ['IMG_20251014_081422.jpg', 'IMG_20251015_174809.jpg', 'VID_20251016_201133.mp4', 'IMG_20251016_175540.jpg']; let p = +($('#barbox').getAttribute('aria-valuenow')), placed = Math.floor(p / 25);
+  $('#run').textContent = 'Stop';
+  timer = setInterval(() => {
+    p = Math.min(100, p + 1); $('#bar').style.width = p + '%'; $('#barbox').setAttribute('aria-valuenow', p);
+    $('#num').textContent = `${Math.round(11.81 * p).toLocaleString('en')} of 1,181 copied and checked`; $('#left').textContent = p < 100 ? `About ${Math.max(1, Math.ceil((100 - p) / 12))} min left` : 'Done';
+    $('#file').textContent = names[Math.min(3, Math.floor(p / 25))];
+    if (placed < 4 && p >= placed * 25 + 12) { place(keys[placed], placed); placed++; }
+    if (p === 100) { clearInterval(timer); timer = null; S.done = true; setTimeout(() => S.page === 3 && go(4), 900); }
+  }, 65);
+}
+function place(k, i) {
+  const src = $(`#from [data-k="${k}"]`), slot = $(`#to [data-i="${i}"]`); if (!src || !slot) return;
+  const a = src.getBoundingClientRect(), b = slot.getBoundingClientRect();
+  const put = () => { if (slot.isConnected) slot.outerHTML = print(k, `left:${spots[i][0]}%;top:${spots[i][1]}%;--r:${spots[i][2]}deg`, ['oct 14', 'oct 15', 'oct 16', 'oct 16'][i], tp[i]); };
+  if (!moving) { src.remove(); put(); return; }
+  const f = src.cloneNode(true); f.classList.add('flying'); const w = slot.offsetWidth; f.style.cssText = `width:${w}px;left:0;top:0;`; document.body.append(f); src.style.visibility = 'hidden';
+  const at = (r, rot, s) => `translate(${r.x + r.width/2 - w/2}px,${r.y + r.height/2 - w*.6}px) rotate(${rot}deg) scale(${s})`;
+  f.animate([{ transform: at(a, 8, src.offsetWidth / w) }, { transform: at(b, spots[i][2], 1) }], { duration: 620, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' }).finished.then(() => { f.remove(); put(); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.go) go(+d.go); else if (d.say) say(d.say);
+  else if (d.src) { S.src = d.src; draw(); $(`[data-src="${d.src}"]`).focus(); }
+  else if (d.month) { S.month = d.month; draw(); $(`[data-month="${d.month}"]`).focus(); }
+  else if (d.mode) { S.mode = d.mode; draw(); $(`[data-mode="${d.mode}"]`).focus(); }
+  else if ('start' in d) go(3).then(() => setTimeout(() => S.page === 3 && !timer && copyRun(), 200));
+  else if (b.id === 'run') { if (timer) { clearInterval(timer); timer = null; b.textContent = 'Continue'; $('#left').textContent = 'Stopped. Copied files are safe.'; } else if (+$('#barbox').getAttribute('aria-valuenow') < 100) copyRun(); }
+  else if ('choice' in d) { S.choice = d.choice; draw(); Rt.querySelector('button').focus(); }
+  else if (d.token) { const t = $('#tpl'), at = t.selectionStart ?? t.value.length; t.setRangeText(d.token, at, t.selectionEnd ?? at, 'end'); S.custom = t.value; $('#tree').innerHTML = tags(); t.focus(); }
+  else if (b.id === 'motion') { moving = !moving; label(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.name === 'p') { S.preset = t.value; const mine = t.value === 'mine'; if (['Photos', 'Pics'].includes(S.photos)) S.photos = mine ? 'Pics' : 'Photos'; if (['Videos', 'Vids'].includes(S.videos)) S.videos = mine ? 'Vids' : 'Videos'; $('#ph').value = S.photos; $('#vi').value = S.videos; $('#custom').hidden = S.preset !== 'custom'; }
+  if (t.id === 'ph') S.photos = t.value; if (t.id === 'vi') S.videos = t.value; if (t.id === 'tpl') S.custom = t.value;
+  if (t.id === 'ev') { S.event = t.value; $('#cap').textContent = S.event.trim() || 'October 2025'; where(); }
+  if ($('#tree')) $('#tree').innerHTML = tags();
+});
+const label = () => { $('#motion').textContent = `Movement: ${moving ? 'on' : 'off'}`; $('#motion').setAttribute('aria-pressed', moving); };
+label(); draw();
+</script>
+</body>
+</html>
